@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep compliance catalog data and applicability rules modular by state and industry so additional regions and sectors can be added without reshaping the dashboard.

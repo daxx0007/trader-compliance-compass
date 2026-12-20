@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { WEST_BENGAL_DISTRICTS } from "@/lib/compliance-catalog";
+import { COMPLIANCE_SECTORS, WEST_BENGAL_DISTRICTS } from "@/lib/compliance-catalog";
 
 // ---------- Types ----------
 export type Profile = {
@@ -80,18 +80,7 @@ const OWNERSHIP: Opt[] = [
   { id: "company", label: "Company" },
 ];
 
-const SECTORS: Opt[] = [
-  { id: "manufacturing", label: "Manufacturing" },
-  { id: "retail", label: "Retail & wholesale" },
-  { id: "food", label: "Food & beverages" },
-  { id: "agriculture", label: "Agriculture" },
-  { id: "apparel", label: "Textiles & apparel" },
-  { id: "construction", label: "Construction" },
-  { id: "transport", label: "Transport & logistics" },
-  { id: "it", label: "IT & software" },
-  { id: "healthcare", label: "Healthcare" },
-  { id: "professional", label: "Professional services" },
-].map((sector) => ({ ...sector, disabled: sector.id !== "apparel" }));
+const SECTORS: Opt[] = COMPLIANCE_SECTORS;
 
 const ACTIVITY: Opt[] = [
   { id: "make", label: "I manufacture or make products" },
@@ -355,8 +344,8 @@ export default function IntakeForm({
         <Q n={3} title="What do you deal in?">
           <Tiles options={SECTORS} value={sector} onPick={setSector} />
           <p className="kj-help">
-            Only Textiles &amp; apparel is currently available. You can continue without choosing a
-            sector.
+            Choose the sector that best fits your business. If it is not listed, choose Other or not
+            listed.
           </p>
         </Q>
 

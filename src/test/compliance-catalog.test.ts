@@ -1,12 +1,109 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  COMPLIANCE_DOCUMENTS,
+  COMPLIANCE_SECTORS,
   DEFAULT_PROFILE,
+  getApplicableDocuments,
   getChecklistItems,
   WEST_BENGAL_DISTRICTS,
 } from "@/lib/compliance-catalog";
 
 describe("starter compliance catalogue", () => {
+  it("enables every sector in the uploaded catalog", () => {
+    expect(COMPLIANCE_SECTORS.map((sector) => sector.id)).toEqual([
+      "manufacturing",
+      "food",
+      "retail",
+      "agri",
+      "apparel",
+      "construction",
+      "transport",
+      "it",
+      "healthcare",
+      "professional",
+      "other",
+    ]);
+  });
+
+  it("matches common and sector-specific documents against intake answers", () => {
+    const documents = getApplicableDocuments({
+      state: "West Bengal",
+      ownership: "prop",
+      sector: "manufacturing",
+      activity: "make",
+      workers: "10-19",
+      machines: true,
+      sales: "lt20",
+      interstate: false,
+      export: false,
+    });
+    const ids = documents.map((document) => document.id);
+
+    expect(ids).toContain("pan");
+    expect(ids).toContain("factory_licence");
+    expect(ids).toContain("pollution");
+    expect(ids).not.toContain("food_license");
+  });
+
+  it("requires a matching answer for conditional rules and supports alternative rules", () => {
+    const baseAnswers = {
+      state: "West Bengal",
+      ownership: "prop",
+      sector: "manufacturing",
+      activity: "make",
+      workers: "10-19",
+      machines: false,
+      sales: "lt20",
+      interstate: false,
+      export: false,
+    };
+    const withoutMachineRule = getApplicableDocuments(baseAnswers).map((document) => document.id);
+    const withInterstateRule = getApplicableDocuments({
+      ...baseAnswers,
+      interstate: true,
+    }).map((document) => document.id);
+
+    expect(withoutMachineRule).not.toContain("factory_licence");
+    expect(withInterstateRule).toContain("gst");
+  });
+
+  it("includes only common documents when no sector is selected", () => {
+    const documents = getApplicableDocuments({
+      state: "West Bengal",
+      ownership: "prop",
+      sector: "",
+      activity: "make",
+      workers: "0",
+      machines: null,
+      sales: "lt20",
+      interstate: false,
+      export: false,
+    });
+
+    expect(documents.length).toBeGreaterThan(0);
+    expect(documents.every((document) => document.sectors.includes("all"))).toBe(true);
+    expect(COMPLIANCE_DOCUMENTS).toContainEqual(
+      expect.objectContaining({ id: "pan", verified: false }),
+    );
+  });
+
+  it("does not apply the West Bengal catalog to businesses in other states", () => {
+    expect(
+      getApplicableDocuments({
+        state: "Maharashtra",
+        ownership: "prop",
+        sector: "manufacturing",
+        activity: "make",
+        workers: "0",
+        machines: null,
+        sales: "lt20",
+        interstate: false,
+        export: false,
+      }),
+    ).toEqual([]);
+  });
+
   it("shows IEC paperwork for exporters and importers with an application link", () => {
     const notExporting = getChecklistItems(DEFAULT_PROFILE).some((item) => item.id === "iec");
     const exporting = getChecklistItems({ ...DEFAULT_PROFILE, exports: true }).some(

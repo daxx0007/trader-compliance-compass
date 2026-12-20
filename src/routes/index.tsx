@@ -3,7 +3,9 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { ChevronDown, FileSpreadsheet, FileText, MessageCircle, Share2 } from "lucide-react";
 
 import {
+  COMPLIANCE_METADATA,
   DEFAULT_PROFILE,
+  getApplicableDocuments,
   getChecklistItems,
   TRADE_PAPERWORK,
   type BusinessProfile,
@@ -49,13 +51,14 @@ const sectorLabels: Record<string, string> = {
   manufacturing: "Manufacturing",
   retail: "Retail & wholesale",
   food: "Food & beverages",
-  agriculture: "Agriculture",
+  agri: "Agriculture",
   apparel: "Textiles & apparel",
   construction: "Construction",
   transport: "Transport & logistics",
   it: "IT & software",
   healthcare: "Healthcare",
   professional: "Professional services",
+  other: "Other or not listed",
 };
 const workerCounts: Record<string, number> = {
   "0": 0,
@@ -78,11 +81,19 @@ type PaperworkHistoryState = {
 
 function buildWhatsAppMessage(
   items: ChecklistItem[],
+  documents: ReturnType<typeof getApplicableDocuments>,
   tradeDocuments: TradePaperwork | null,
 ): string {
   const sections = items.map(
     (item) => `${item.title}\n${item.documents.map((document) => `• ${document}`).join("\n")}`,
   );
+  if (documents.length) {
+    sections.push(
+      `Other documents and checks\n${documents
+        .map((document) => `• ${document.name}: ${document.plain}`)
+        .join("\n")}`,
+    );
+  }
   if (tradeDocuments) {
     sections.push(
       `${tradeDocuments.title}\n${tradeDocuments.documents.map((document) => `• ${document}`).join("\n")}`,
@@ -93,6 +104,7 @@ function buildWhatsAppMessage(
 
 function downloadSpreadsheet(
   items: ChecklistItem[],
+  documents: ReturnType<typeof getApplicableDocuments>,
   tradeDocuments: TradePaperwork | null,
   tradeFlow: TradeFlow | "",
   sector: string,
@@ -105,6 +117,13 @@ function downloadSpreadsheet(
       "See official portal for current fees",
       item.estimatedDays,
       item.websites.map((website) => `${website.label}: ${website.url}`).join("; "),
+    ]),
+    ...documents.map((document) => [
+      document.name,
+      document.plain,
+      document.cost ?? "See official portal for current fees",
+      document.days ? `${document.days} days` : "Confirm with authority",
+      [document.authority, document.link].filter(Boolean).join(": ") || "Confirm official source",
     ]),
     ...(tradeDocuments
       ? [
@@ -174,9 +193,13 @@ function Index() {
   }
 
   const items = useMemo(() => getChecklistItems(profile), [profile]);
+  const documents = useMemo(
+    () => (intakeProfile ? getApplicableDocuments(intakeProfile) : []),
+    [intakeProfile],
+  );
   const activeTradeFlow: TradeFlow | null = tradeFlow || null;
   const tradeDocuments = activeTradeFlow ? TRADE_PAPERWORK[activeTradeFlow] : null;
-  const shareMessage = buildWhatsAppMessage(items, tradeDocuments);
+  const shareMessage = buildWhatsAppMessage(items, documents, tradeDocuments);
   function finishSetup(intake: IntakeProfile) {
     setIntakeProfile({
       ...intake,
@@ -258,7 +281,13 @@ function Index() {
                     className="share-action"
                     type="button"
                     onClick={() =>
-                      downloadSpreadsheet(items, tradeDocuments, tradeFlow, profile.sector)
+                      downloadSpreadsheet(
+                        items,
+                        documents,
+                        tradeDocuments,
+                        tradeFlow,
+                        profile.sector,
+                      )
                     }
                   >
                     <FileSpreadsheet size={16} aria-hidden="true" /> Download Excel spreadsheet
@@ -278,6 +307,28 @@ function Index() {
             ) : (
               <p className="empty-paperwork">
                 No registration documents match these answers right now.
+              </p>
+            )}
+          </section>
+
+          <section className="catalog-section" aria-labelledby="catalog-documents-title">
+            <div className="catalog-heading">
+              <h2 id="catalog-documents-title">Common and sector-specific documents</h2>
+              <p className="catalog-note">
+                {COMPLIANCE_METADATA.data_status} This catalog is for {COMPLIANCE_METADATA.state}.
+                Confirm applicability and current requirements with the authority before acting.
+                Links may be homepages rather than application pages.
+              </p>
+            </div>
+            {documents.length ? (
+              <div className="paperwork-list">
+                {documents.map((document) => (
+                  <ComplianceDocumentCard key={document.id} document={document} />
+                ))}
+              </div>
+            ) : (
+              <p className="catalog-note">
+                The uploaded catalog is available for West Bengal businesses only.
               </p>
             )}
           </section>
@@ -340,6 +391,51 @@ function Index() {
         <span>A clear start for your business.</span>
       </footer>
     </div>
+  );
+}
+
+function ComplianceDocumentCard({
+  document,
+}: {
+  document: ReturnType<typeof getApplicableDocuments>[number];
+}) {
+  const levelLabel =
+    document.level === "must"
+      ? COMPLIANCE_METADATA.levels.must
+      : document.level === "optional"
+        ? COMPLIANCE_METADATA.levels.optional
+        : COMPLIANCE_METADATA.levels.check;
+
+  return (
+    <details className="paperwork-card">
+      <summary className="paperwork-card-summary">
+        <div className="paperwork-card-heading">
+          <div>
+            <h3>{document.name}</h3>
+            <p>{document.plain}</p>
+          </div>
+          <span className="catalog-level">{levelLabel}</span>
+        </div>
+        <ChevronDown className="paperwork-chevron" size={20} aria-hidden="true" />
+      </summary>
+      <div className="paperwork-card-content">
+        {document.note && <p className="paperwork-detail">{document.note}</p>}
+        <div className="paperwork-meta">
+          <p>
+            <strong>Authority</strong>
+            <span>{document.authority ?? "Not listed in the draft data"}</span>
+          </p>
+          {document.link && (
+            <div>
+              <strong>Official link</strong>
+              <a href={document.link} target="_blank" rel="noreferrer">
+                {document.authority ?? "Open official site"}
+              </a>
+            </div>
+          )}
+        </div>
+      </div>
+    </details>
   );
 }
 

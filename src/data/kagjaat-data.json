@@ -1,0 +1,2005 @@
+{
+  "meta": {
+    "version": "0.1",
+    "state": "West Bengal",
+    "data_status": "DRAFT from memory. Every row needs verification on the official site before launch.",
+    "how_to_match": "Show a doc if its sectors contain 'all' or the chosen sector, AND (when is empty OR any condition object fully matches the answers). Each condition key is a list of allowed values. Missing key = any value.",
+    "answer_keys": [
+      "ownership",
+      "sector",
+      "activity",
+      "workers",
+      "machines",
+      "sales",
+      "interstate",
+      "export"
+    ],
+    "link_note": "Links are official homepages only. Replace with deep apply links after checking.",
+    "disclaimer": "Guide only. Confirm on the official site before paying anyone.",
+    "privacy": "We never ask for Aadhaar, PAN or business name.",
+    "levels": {
+      "must": "Needed",
+      "optional": "Optional",
+      "check": "Main paper, confirm on official site"
+    }
+  },
+  "options": {
+    "ownership": [
+      {
+        "id": "prop",
+        "label": "Only me"
+      },
+      {
+        "id": "partner",
+        "label": "With a partner"
+      },
+      {
+        "id": "llp",
+        "label": "LLP"
+      },
+      {
+        "id": "company",
+        "label": "Company"
+      }
+    ],
+    "sector": [
+      {
+        "id": "manufacturing",
+        "label": "Manufacturing"
+      },
+      {
+        "id": "food",
+        "label": "Food and beverages"
+      },
+      {
+        "id": "retail",
+        "label": "Retail and wholesale"
+      },
+      {
+        "id": "agri",
+        "label": "Agriculture"
+      },
+      {
+        "id": "apparel",
+        "label": "Textiles and apparel"
+      },
+      {
+        "id": "construction",
+        "label": "Construction"
+      },
+      {
+        "id": "transport",
+        "label": "Transport and logistics"
+      },
+      {
+        "id": "it",
+        "label": "IT and software"
+      },
+      {
+        "id": "healthcare",
+        "label": "Healthcare"
+      },
+      {
+        "id": "professional",
+        "label": "Professional services"
+      },
+      {
+        "id": "other",
+        "label": "Other or not listed"
+      }
+    ],
+    "activity": [
+      {
+        "id": "make",
+        "label": "I make products"
+      },
+      {
+        "id": "trade",
+        "label": "I buy and sell"
+      },
+      {
+        "id": "both",
+        "label": "Both"
+      },
+      {
+        "id": "services",
+        "label": "I give services"
+      }
+    ],
+    "workers": [
+      {
+        "id": "0-9",
+        "label": "Only me, or up to 9"
+      },
+      {
+        "id": "10-19",
+        "label": "10 to 19"
+      },
+      {
+        "id": "20-49",
+        "label": "20 to 49"
+      },
+      {
+        "id": "50+",
+        "label": "50 or more"
+      }
+    ],
+    "sales": [
+      {
+        "id": "lt20",
+        "label": "Below 20 lakh"
+      },
+      {
+        "id": "20-40",
+        "label": "20 to 40 lakh"
+      },
+      {
+        "id": "40-150",
+        "label": "40 lakh to 1.5 crore"
+      },
+      {
+        "id": "150-500",
+        "label": "1.5 to 5 crore"
+      },
+      {
+        "id": "gt500",
+        "label": "Above 5 crore"
+      }
+    ]
+  },
+  "docs": [
+    {
+      "id": "pan",
+      "name": "PAN card",
+      "plain": "Tax ID for you or your firm.",
+      "group": "base",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [],
+      "link": "https://www.incometax.gov.in/",
+      "authority": "Income Tax Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "bank",
+      "name": "Business bank account",
+      "plain": "A bank account in your business name.",
+      "group": "base",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": "Bring cancelled cheque or passbook.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "address",
+      "name": "Address proof of premises",
+      "plain": "Rent agreement or ownership paper, plus a recent electricity bill.",
+      "group": "base",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": "Owner NOC if rented.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "udyam",
+      "name": "Udyam registration",
+      "plain": "Government small-business card. Unlocks loans and schemes.",
+      "group": "base",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [],
+      "link": "https://udyamregistration.gov.in/",
+      "authority": "Ministry of MSME",
+      "cost": "Free",
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "gst",
+      "name": "GST number",
+      "plain": "Tax number you need to sell above the limit or to other states.",
+      "group": "base",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "sales": [
+            "40-150",
+            "150-500",
+            "gt500"
+          ]
+        },
+        {
+          "interstate": [
+            true
+          ]
+        },
+        {
+          "activity": [
+            "services"
+          ],
+          "sales": [
+            "20-40"
+          ]
+        }
+      ],
+      "link": "https://www.gst.gov.in/",
+      "authority": "GST Portal",
+      "cost": "Free",
+      "days": null,
+      "note": "Goods limit about 40 lakh, services about 20 lakh. Verify current limits.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "gst_optional",
+      "name": "GST number (optional for you)",
+      "plain": "You are below the limit, so GST is your choice.",
+      "group": "base",
+      "level": "optional",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "sales": [
+            "lt20"
+          ],
+          "interstate": [
+            false
+          ]
+        },
+        {
+          "sales": [
+            "20-40"
+          ],
+          "interstate": [
+            false
+          ],
+          "activity": [
+            "make",
+            "trade",
+            "both"
+          ]
+        }
+      ],
+      "link": "https://www.gst.gov.in/",
+      "authority": "GST Portal",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "gst_composition",
+      "name": "GST composition scheme",
+      "plain": "Simple flat-tax option for small goods sellers.",
+      "group": "sales",
+      "level": "optional",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "sales": [
+            "40-150"
+          ],
+          "activity": [
+            "make",
+            "trade",
+            "both"
+          ],
+          "interstate": [
+            false
+          ]
+        }
+      ],
+      "link": "https://www.gst.gov.in/",
+      "authority": "GST Portal",
+      "cost": null,
+      "days": null,
+      "note": "Not for sellers to other states. Verify limit about 1.5 crore.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "trade_licence",
+      "name": "Trade licence",
+      "plain": "Local permission to run your business in your town.",
+      "group": "base",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Municipality or Kolkata Municipal Corporation",
+      "cost": null,
+      "days": null,
+      "note": "Rules and fee differ by town.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "shops_est",
+      "name": "Shops and Establishment registration",
+      "plain": "Registration for shops, offices and service businesses.",
+      "group": "base",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "activity": [
+            "trade",
+            "both",
+            "services"
+          ]
+        }
+      ],
+      "link": null,
+      "authority": "West Bengal Labour Department",
+      "cost": null,
+      "days": null,
+      "note": "Verify current West Bengal portal.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "prof_tax",
+      "name": "Professional tax",
+      "plain": "Small state tax on salaries and on professionals.",
+      "group": "base",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Commercial Taxes Directorate",
+      "cost": null,
+      "days": null,
+      "note": "Verify slabs and who must pay.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "tan_tds",
+      "name": "TAN (for TDS)",
+      "plain": "Number you need if you deduct tax on salary or rent.",
+      "group": "workers",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "workers": [
+            "10-19",
+            "20-49",
+            "50+"
+          ]
+        },
+        {
+          "ownership": [
+            "llp",
+            "company"
+          ]
+        }
+      ],
+      "link": "https://www.incometax.gov.in/",
+      "authority": "Income Tax Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "esi",
+      "name": "ESI registration",
+      "plain": "Health insurance cover for your workers.",
+      "group": "workers",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "workers": [
+            "10-19",
+            "20-49",
+            "50+"
+          ]
+        }
+      ],
+      "link": "https://www.esic.gov.in/",
+      "authority": "ESIC",
+      "cost": null,
+      "days": null,
+      "note": "About 10+ workers and wage cap about 21,000 a month. Verify.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "epf",
+      "name": "EPF registration",
+      "plain": "Provident fund for your workers.",
+      "group": "workers",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "workers": [
+            "20-49",
+            "50+"
+          ]
+        }
+      ],
+      "link": "https://www.epfindia.gov.in/",
+      "authority": "EPFO",
+      "cost": null,
+      "days": null,
+      "note": "About 20+ workers. Verify.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "welfare_50",
+      "name": "Extra labour rules at 50+ workers",
+      "plain": "Canteen, creche and welfare rules start at larger sizes.",
+      "group": "workers",
+      "level": "check",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "workers": [
+            "50+"
+          ]
+        }
+      ],
+      "link": null,
+      "authority": "West Bengal Labour Department",
+      "cost": null,
+      "days": null,
+      "note": "Confirm exact rules with the labour office.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "factory_licence",
+      "name": "Factory licence",
+      "plain": "Permission to run a factory with workers.",
+      "group": "activity",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "activity": [
+            "make",
+            "both"
+          ],
+          "workers": [
+            "10-19"
+          ],
+          "machines": [
+            true
+          ]
+        },
+        {
+          "activity": [
+            "make",
+            "both"
+          ],
+          "workers": [
+            "20-49",
+            "50+"
+          ]
+        }
+      ],
+      "link": null,
+      "authority": "West Bengal Labour Department",
+      "cost": null,
+      "days": null,
+      "note": "About 10+ workers with power, or 20+ without. Verify.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "pollution",
+      "name": "Pollution consent (WBPCB)",
+      "plain": "Permission if your work makes waste, smoke or dirty water.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "manufacturing",
+        "apparel",
+        "food",
+        "agri",
+        "construction"
+      ],
+      "when": [
+        {
+          "activity": [
+            "make",
+            "both"
+          ]
+        }
+      ],
+      "link": "https://www.wbpcb.gov.in/",
+      "authority": "West Bengal Pollution Control Board",
+      "cost": null,
+      "days": null,
+      "note": "Only if your process pollutes, such as dyeing, washing, printing.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "fire_noc",
+      "name": "Fire NOC",
+      "plain": "Fire safety clearance for your premises.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "manufacturing",
+        "food",
+        "healthcare",
+        "construction",
+        "apparel",
+        "transport"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Fire Services",
+      "cost": null,
+      "days": null,
+      "note": "Depends on size and type of premises.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "lm_packer",
+      "name": "Legal Metrology packer registration",
+      "plain": "Needed if you sell packed goods with weight or size marked.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "manufacturing",
+        "food",
+        "apparel",
+        "agri",
+        "retail"
+      ],
+      "when": [
+        {
+          "activity": [
+            "make",
+            "both"
+          ]
+        }
+      ],
+      "link": null,
+      "authority": "West Bengal Legal Metrology Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "lm_trader",
+      "name": "Legal Metrology (scales and weights)",
+      "plain": "Your scales and weights must be stamped.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "retail",
+        "food",
+        "agri"
+      ],
+      "when": [
+        {
+          "activity": [
+            "trade",
+            "both"
+          ]
+        }
+      ],
+      "link": null,
+      "authority": "West Bengal Legal Metrology Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "eway",
+      "name": "E-way bill",
+      "plain": "Paper to move goods worth over 50,000 between places.",
+      "group": "interstate",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "interstate": [
+            true
+          ],
+          "activity": [
+            "make",
+            "trade",
+            "both"
+          ]
+        },
+        {
+          "sales": [
+            "150-500",
+            "gt500"
+          ],
+          "activity": [
+            "make",
+            "trade",
+            "both"
+          ]
+        }
+      ],
+      "link": "https://www.gst.gov.in/",
+      "authority": "GST Portal",
+      "cost": null,
+      "days": null,
+      "note": "Verify value limit.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "marketplace",
+      "name": "Seller registration on Amazon or Flipkart",
+      "plain": "Needed if you sell online through a marketplace.",
+      "group": "interstate",
+      "level": "check",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "interstate": [
+            true
+          ]
+        }
+      ],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": "Needs GST. Marketplace asks for its own papers.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "einvoice",
+      "name": "E-invoicing",
+      "plain": "Bills must be made through the government system.",
+      "group": "sales",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "sales": [
+            "gt500"
+          ]
+        }
+      ],
+      "link": "https://www.gst.gov.in/",
+      "authority": "GST Portal",
+      "cost": null,
+      "days": null,
+      "note": "Check current turnover limit.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "tax_audit",
+      "name": "Tax audit check",
+      "plain": "Above a limit your accounts must be audited.",
+      "group": "sales",
+      "level": "check",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "sales": [
+            "gt500"
+          ]
+        }
+      ],
+      "link": "https://www.incometax.gov.in/",
+      "authority": "Income Tax Dept",
+      "cost": null,
+      "days": null,
+      "note": "Verify limit.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "iec",
+      "name": "Import Export Code (IEC)",
+      "plain": "Export licence number. You cannot export goods without it.",
+      "group": "export",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "export": [
+            true
+          ],
+          "activity": [
+            "make",
+            "trade",
+            "both"
+          ]
+        }
+      ],
+      "link": "https://www.dgft.gov.in/",
+      "authority": "DGFT",
+      "cost": "About 500 rupees (verify)",
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "rcmc",
+      "name": "RCMC (export council membership)",
+      "plain": "Membership of your product's export council. Apparel: AEPC.",
+      "group": "export",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "export": [
+            true
+          ],
+          "activity": [
+            "make",
+            "trade",
+            "both"
+          ]
+        }
+      ],
+      "link": null,
+      "authority": "Export Promotion Council for your product",
+      "cost": null,
+      "days": null,
+      "note": "Fee depends on council and turnover.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "gst_lut",
+      "name": "GST LUT",
+      "plain": "Lets you export without paying GST first.",
+      "group": "export",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "export": [
+            true
+          ]
+        }
+      ],
+      "link": "https://www.gst.gov.in/",
+      "authority": "GST Portal",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "ad_bank",
+      "name": "Bank set for export payments",
+      "plain": "Your bank records export payments (eBRC or FIRC).",
+      "group": "export",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "export": [
+            true
+          ]
+        }
+      ],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "ship_docs",
+      "name": "Shipping papers",
+      "plain": "Invoice, packing list, shipping bill through a customs broker.",
+      "group": "export",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "export": [
+            true
+          ],
+          "activity": [
+            "make",
+            "trade",
+            "both"
+          ]
+        }
+      ],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "coo",
+      "name": "Certificate of origin",
+      "plain": "Proof your goods are made in India. Needed to claim trade deal duty cut.",
+      "group": "export",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "export": [
+            true
+          ],
+          "activity": [
+            "make",
+            "trade",
+            "both"
+          ]
+        }
+      ],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": "Without it, your buyer may not get the lower tax.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "rodtep",
+      "name": "RoDTEP and duty drawback",
+      "plain": "Optional refunds on export taxes.",
+      "group": "export",
+      "level": "optional",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "export": [
+            true
+          ],
+          "activity": [
+            "make",
+            "trade",
+            "both"
+          ]
+        }
+      ],
+      "link": "https://www.dgft.gov.in/",
+      "authority": "DGFT",
+      "cost": null,
+      "days": null,
+      "note": "Rates depend on product. Verify.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "deed",
+      "name": "Partnership deed and firm PAN",
+      "plain": "Written partner agreement, and a PAN for the firm.",
+      "group": "ownership",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "ownership": [
+            "partner"
+          ]
+        }
+      ],
+      "link": "https://www.incometax.gov.in/",
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "llp_reg",
+      "name": "LLP registration and agreement",
+      "plain": "LLP agreement, registration with MCA, yearly filings.",
+      "group": "ownership",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "ownership": [
+            "llp"
+          ]
+        }
+      ],
+      "link": "https://www.mca.gov.in/",
+      "authority": "MCA",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "co_reg",
+      "name": "Company incorporation papers",
+      "plain": "Certificate, MOA, AOA, yearly company filings and audit.",
+      "group": "ownership",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "ownership": [
+            "company"
+          ]
+        }
+      ],
+      "link": "https://www.mca.gov.in/",
+      "authority": "MCA",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "dsc_din",
+      "name": "Digital signature and DIN or DPIN",
+      "plain": "Online signature and ID number for directors or partners.",
+      "group": "ownership",
+      "level": "must",
+      "sectors": [
+        "all"
+      ],
+      "when": [
+        {
+          "ownership": [
+            "llp",
+            "company"
+          ]
+        }
+      ],
+      "link": "https://www.mca.gov.in/",
+      "authority": "MCA",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "bis_mark",
+      "name": "BIS quality mark",
+      "plain": "Some products must carry the ISI or BIS mark.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "manufacturing",
+        "retail",
+        "apparel"
+      ],
+      "when": [],
+      "link": "https://www.bis.gov.in/",
+      "authority": "BIS",
+      "cost": null,
+      "days": null,
+      "note": "Only for products under a quality order.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "boiler",
+      "name": "Boiler registration",
+      "plain": "Needed if you run a boiler.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "manufacturing"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Labour Department",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "elec_safety",
+      "name": "Electrical safety approval",
+      "plain": "Approval for heavy electrical load.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "manufacturing",
+        "construction"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Electrical Inspectorate",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "hazard",
+      "name": "Hazardous goods approval",
+      "plain": "Extra permission for chemicals and dangerous goods.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "manufacturing",
+        "transport"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "WBPCB or relevant authority",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "contract_lab",
+      "name": "Contract labour licence",
+      "plain": "Needed if you use contractors for workers.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "manufacturing",
+        "construction"
+      ],
+      "when": [
+        {
+          "workers": [
+            "20-49",
+            "50+"
+          ]
+        }
+      ],
+      "link": null,
+      "authority": "West Bengal Labour Department",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "fssai",
+      "name": "FSSAI food licence",
+      "plain": "Food safety licence. Type depends on how big you are.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "food",
+        "retail",
+        "agri"
+      ],
+      "when": [],
+      "link": "https://foscos.fssai.gov.in/",
+      "authority": "FSSAI",
+      "cost": null,
+      "days": null,
+      "note": "Basic registration for small turnover, state or central licence for bigger. Verify tiers.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "eating_house",
+      "name": "Eating house licence",
+      "plain": "Police licence for restaurants and food shops.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "food"
+      ],
+      "when": [
+        {
+          "activity": [
+            "trade",
+            "both",
+            "services"
+          ]
+        }
+      ],
+      "link": null,
+      "authority": "Kolkata Police or local police",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "health_trade",
+      "name": "Health trade licence",
+      "plain": "Municipal health licence for food and similar trades.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "food"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Municipality or Kolkata Municipal Corporation",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "excise",
+      "name": "Excise licence (liquor)",
+      "plain": "Needed only if you sell alcohol.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "food",
+        "retail"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Excise Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "bis_water",
+      "name": "BIS for packaged drinking water",
+      "plain": "Needed if you make packaged water.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "food"
+      ],
+      "when": [],
+      "link": "https://www.bis.gov.in/",
+      "authority": "BIS",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "apeda",
+      "name": "APEDA or Spices Board registration",
+      "plain": "For exporting food and farm products.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "food",
+        "agri"
+      ],
+      "when": [
+        {
+          "export": [
+            true
+          ]
+        }
+      ],
+      "link": "https://apeda.gov.in/",
+      "authority": "APEDA",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "veh_reg",
+      "name": "Vehicle registration, fitness, PUC and insurance",
+      "plain": "Papers every commercial vehicle needs.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "transport"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Regional Transport Office",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "goods_permit",
+      "name": "Goods vehicle permit",
+      "plain": "State or national permit to run goods vehicles.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "transport"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Regional Transport Office",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "comm_dl",
+      "name": "Commercial driving licence",
+      "plain": "Licence for your drivers.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "transport"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Regional Transport Office",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "gta",
+      "name": "GST on transport (GTA rules)",
+      "plain": "Special GST rules for goods transport.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "transport"
+      ],
+      "when": [],
+      "link": "https://www.gst.gov.in/",
+      "authority": "GST Portal",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "aggregator",
+      "name": "Aggregator licence",
+      "plain": "For app-based vehicle fleets.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "transport"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Transport Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "customs_broker",
+      "name": "Customs broker licence",
+      "plain": "Needed if you clear goods for others.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "transport"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Customs",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "clinic_reg",
+      "name": "Clinical establishment registration",
+      "plain": "State registration for clinics and hospitals.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "healthcare"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Health Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "council",
+      "name": "Medical or nursing council registration",
+      "plain": "Registration of the doctor or nurse.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "healthcare"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Medical or nursing council",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "biowaste",
+      "name": "Biomedical waste authorisation",
+      "plain": "Permission to handle medical waste.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "healthcare"
+      ],
+      "when": [],
+      "link": "https://www.wbpcb.gov.in/",
+      "authority": "WBPCB",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "drug_lic",
+      "name": "Drug licence",
+      "plain": "Needed to sell or store medicines.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "healthcare",
+        "retail"
+      ],
+      "when": [],
+      "link": "https://cdsco.gov.in/",
+      "authority": "West Bengal Drugs Control",
+      "cost": null,
+      "days": null,
+      "note": "Needs a registered pharmacist for retail.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "aerb",
+      "name": "X-ray (AERB) licence",
+      "plain": "Needed for X-ray and radiology machines.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "healthcare"
+      ],
+      "when": [],
+      "link": "https://www.aerb.gov.in/",
+      "authority": "AERB",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "pcpndt",
+      "name": "Ultrasound (PCPNDT) registration",
+      "plain": "Needed for ultrasound centres.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "healthcare"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Health Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "tobacco",
+      "name": "Tobacco licence",
+      "plain": "Needed only if you sell tobacco.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "retail"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Municipality or Kolkata Municipal Corporation",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "mandi",
+      "name": "Mandi or market licence",
+      "plain": "Licence to trade farm produce in markets.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "agri"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Agricultural Marketing Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "seed_fert",
+      "name": "Seed, fertiliser or pesticide dealer licence",
+      "plain": "Needed if you sell these inputs.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "agri"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Agriculture Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "cold_storage",
+      "name": "Cold storage licence",
+      "plain": "Needed if you run a cold store.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "agri"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal authority",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "board_reg",
+      "name": "Product board registration",
+      "plain": "Tea Board, Spices Board, Jute or fisheries board, by product.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "agri"
+      ],
+      "when": [],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "phyto",
+      "name": "Phytosanitary certificate",
+      "plain": "Plant health paper for exporting farm goods.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "agri"
+      ],
+      "when": [
+        {
+          "export": [
+            true
+          ]
+        }
+      ],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "contractor_reg",
+      "name": "Contractor registration",
+      "plain": "Needed to take government works.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "construction"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "PWD or relevant department",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "bocw",
+      "name": "Building workers welfare registration",
+      "plain": "Registration for construction workers' welfare.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "construction"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Labour Department",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "rera",
+      "name": "RERA registration",
+      "plain": "Needed if you build and sell flats or plots.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "construction"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal RERA",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "building_plan",
+      "name": "Building plan sanction",
+      "plain": "Local approval before you build.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "construction"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Municipality or Kolkata Municipal Corporation",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "migrant",
+      "name": "Inter-state migrant worker licence",
+      "plain": "Needed if you bring workers from other states.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "construction",
+        "manufacturing"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Labour Department",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "stpi",
+      "name": "STPI or SEZ registration",
+      "plain": "Optional benefits for software exporters.",
+      "group": "sector",
+      "level": "optional",
+      "sectors": [
+        "it"
+      ],
+      "when": [],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "dpdp",
+      "name": "Data protection (DPDP Act) compliance",
+      "plain": "Rules if you hold customer data.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "it"
+      ],
+      "when": [],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "rbi",
+      "name": "RBI approval",
+      "plain": "Needed for payments or lending businesses.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "it"
+      ],
+      "when": [],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "prof_council",
+      "name": "Professional council registration",
+      "plain": "CA, lawyer, architect and others register with their own council.",
+      "group": "sector",
+      "level": "must",
+      "sectors": [
+        "professional"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "ICAI, Bar Council, Council of Architecture etc.",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "firm_council",
+      "name": "Firm registration with your council",
+      "plain": "Your firm may need separate registration.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "professional"
+      ],
+      "when": [],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "indemnity",
+      "name": "Professional indemnity insurance",
+      "plain": "Optional cover for mistakes in your work.",
+      "group": "sector",
+      "level": "optional",
+      "sectors": [
+        "professional"
+      ],
+      "when": [],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "garment_label",
+      "name": "Garment labelling (Legal Metrology)",
+      "plain": "Labels with size, maker and price details.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "apparel"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Legal Metrology Dept",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "fibre_label",
+      "name": "Fibre content label for export",
+      "plain": "Some countries need fibre content on the label. Example: Great Britain.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "apparel"
+      ],
+      "when": [
+        {
+          "export": [
+            true
+          ]
+        }
+      ],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "handloom",
+      "name": "Handloom or Silk Mark",
+      "plain": "Optional marks for handloom and silk products.",
+      "group": "sector",
+      "level": "optional",
+      "sectors": [
+        "apparel"
+      ],
+      "when": [],
+      "link": null,
+      "authority": null,
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "trademark",
+      "name": "Trademark registration",
+      "plain": "Protects your brand name.",
+      "group": "sector",
+      "level": "optional",
+      "sectors": [
+        "all"
+      ],
+      "when": [],
+      "link": "https://ipindia.gov.in/",
+      "authority": "IP India",
+      "cost": null,
+      "days": null,
+      "note": null,
+      "verified": false,
+      "last_checked": null
+    }
+  ],
+  "trade_deals": [
+    {
+      "id": "uk",
+      "name": "United Kingdom",
+      "flag": "GB",
+      "status": "in_force",
+      "start": "2026-07-15",
+      "gain": "UK buyers pay less or no import tax on most clothes.",
+      "catch": "Product code and origin rules decide. Keep proof your cloth and garment are made in India.",
+      "extra_docs": [
+        "coo",
+        "fibre_label"
+      ],
+      "note": "Great Britain textile labels must state fibre content. Northern Ireland has separate rules.",
+      "sources": [
+        "https://www.investindia.gov.in/blogs/indias-fta-guide-cepa-tepa-ceta-eu-deals-explained"
+      ]
+    },
+    {
+      "id": "efta",
+      "name": "Switzerland, Norway, Iceland, Liechtenstein",
+      "flag": "CH",
+      "status": "in_force",
+      "start": "2025-10-01",
+      "gain": "Lower or no import tax on many goods.",
+      "catch": "Origin proof needed. Check the product code.",
+      "extra_docs": [
+        "coo"
+      ],
+      "sources": [
+        "https://www.investindia.gov.in/blogs/indias-fta-guide-cepa-tepa-ceta-eu-deals-explained"
+      ]
+    },
+    {
+      "id": "uae",
+      "name": "United Arab Emirates",
+      "flag": "AE",
+      "status": "in_force",
+      "start": "2022-05-01",
+      "gain": "Lower or no import tax on most goods.",
+      "catch": "Origin proof needed.",
+      "extra_docs": [
+        "coo"
+      ],
+      "sources": [
+        "https://www.commerce.gov.in/wp-content/uploads/2026/03/FTAs-achievement.pdf"
+      ]
+    },
+    {
+      "id": "nz",
+      "name": "New Zealand",
+      "flag": "NZ",
+      "status": "in_force",
+      "start": "2026-10-20",
+      "gain": "Zero import tax on Indian exports, as reported.",
+      "catch": "Origin proof needed. Verify product coverage.",
+      "extra_docs": [
+        "coo"
+      ],
+      "sources": [
+        "https://www.commerce.gov.in/wp-content/uploads/2026/03/FTAs-achievement.pdf"
+      ]
+    },
+    {
+      "id": "oman",
+      "name": "Oman",
+      "flag": "OM",
+      "status": "in_force_verify",
+      "start": "2026-06-01",
+      "gain": "Lower or no import tax on most goods.",
+      "catch": "Date from one tracker only. Confirm on commerce.gov.in before showing green.",
+      "extra_docs": [
+        "coo"
+      ],
+      "sources": [
+        "https://www.commerce.gov.in/wp-content/uploads/2026/03/FTAs-achievement.pdf"
+      ]
+    },
+    {
+      "id": "eu",
+      "name": "European Union",
+      "flag": "EU",
+      "status": "signed_not_in_force",
+      "start": null,
+      "signed": "2026-12-16",
+      "expected": "Around mid-2027",
+      "gain": "Big tax cuts expected on clothes, textiles and leather.",
+      "catch": "Cannot use it yet. Get your papers ready now: IEC, RCMC, origin records.",
+      "extra_docs": [
+        "iec",
+        "rcmc",
+        "coo"
+      ],
+      "sources": [
+        "https://www.investindia.gov.in/blogs/indias-fta-guide-cepa-tepa-ceta-eu-deals-explained"
+      ]
+    },
+    {
+      "id": "usa",
+      "name": "United States",
+      "flag": "US",
+      "status": "not_verified",
+      "hide_in_v1": true,
+      "note": "Status not checked. Do not show green."
+    },
+    {
+      "id": "canada",
+      "name": "Canada",
+      "flag": "CA",
+      "status": "not_verified",
+      "hide_in_v1": true,
+      "note": "Status not checked. Do not show green."
+    }
+  ]
+}

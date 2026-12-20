@@ -1,4 +1,57 @@
+import kagjaatData from "@/data/kagjaat-data.json";
+
 export type ChecklistGroup = "must-do" | "do-later" | "benefits";
+
+export const COMPLIANCE_SECTORS = kagjaatData.options.sector;
+export const COMPLIANCE_DOCUMENTS = kagjaatData.docs;
+export const COMPLIANCE_METADATA = kagjaatData.meta;
+
+export type ComplianceDocument = (typeof COMPLIANCE_DOCUMENTS)[number];
+
+export interface ComplianceAnswers {
+  state: string;
+  ownership: string;
+  sector: string;
+  activity: string;
+  workers: string;
+  machines: boolean | null;
+  sales: string;
+  interstate: boolean;
+  export: boolean;
+}
+
+export function getApplicableDocuments(answers: ComplianceAnswers): ComplianceDocument[] {
+  if (
+    answers.state.trim().toLocaleLowerCase() !==
+    COMPLIANCE_METADATA.state.toLocaleLowerCase()
+  ) {
+    return [];
+  }
+
+  const resolvedAnswers: Record<string, string | boolean | null> = {
+    ...answers,
+    workers: answers.workers === "0" || answers.workers === "1-9" ? "0-9" : answers.workers,
+  };
+
+  return COMPLIANCE_DOCUMENTS.filter((document) => {
+    const sectorMatches =
+      document.sectors.includes("all") || document.sectors.includes(answers.sector);
+    const conditionsMatch =
+      document.when.length === 0 ||
+      document.when.some((condition) =>
+        Object.entries(condition).every(([key, allowedValues]) => {
+          const answer = resolvedAnswers[key];
+          return (
+            answer !== null &&
+            answer !== undefined &&
+            allowedValues.some((allowedValue) => allowedValue === answer)
+          );
+        }),
+      );
+
+    return sectorMatches && conditionsMatch;
+  });
+}
 
 export interface BusinessProfile {
   entityType: string;

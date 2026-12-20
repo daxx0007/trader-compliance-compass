@@ -373,6 +373,10 @@
 .share-action { display: flex; align-items: center; gap: 9px; width: 100%; border: 0; border-radius: 8px; padding: 10px; color: var(--foreground); background: transparent; font: inherit; font-size: 12px; text-align: left; text-decoration: none; cursor: pointer; }
 .share-action:hover { color: var(--primary); background: var(--secondary); }
 .paperwork-list { display: grid; gap: 12px; }
+.catalog-section { display: grid; gap: 12px; margin-top: 24px; }
+.catalog-heading h2 { margin: 0 0 5px; color: var(--foreground); font-size: 19px; font-weight: 750; }
+.catalog-note { margin: 0; color: var(--muted-foreground); font-size: 11px; line-height: 1.6; }
+.catalog-level { flex: 0 0 auto; border-radius: 999px; padding: 4px 8px; color: var(--muted-foreground); background: var(--secondary); font-size: 9px; font-weight: 750; }
 .paperwork-card { border: 1px solid var(--border); border-radius: 13px; padding: 14px; background: var(--card); box-shadow: 0 8px 26px color-mix(in oklch, var(--foreground) 4%, transparent); }
 .paperwork-card > summary { list-style: none; }
 .paperwork-card > summary::-webkit-details-marker { display: none; }

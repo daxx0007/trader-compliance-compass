@@ -1,38 +1,33 @@
-import { useEffect, useMemo, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  ClipboardCheck,
-  FileCheck2,
-  FileText,
-  MapPin,
-  Printer,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { ChevronDown, FileSpreadsheet, FileText, MessageCircle, Share2 } from "lucide-react";
 
 import {
   DEFAULT_PROFILE,
   getChecklistItems,
+  TRADE_PAPERWORK,
   type BusinessProfile,
-  type ChecklistGroup,
   type ChecklistItem,
+  type TradePaperwork,
 } from "@/lib/compliance-catalog";
-import { readSavedPortal, savePortal } from "@/lib/portal-storage";
+import {
+  getMarketDocuments,
+  getMarketSummary,
+  TRADE_MARKET_GUIDES,
+  type TradeFlow,
+  type TradeMarketGuide,
+} from "@/lib/trade-market-guides";
+import IntakeForm, { type Profile as IntakeProfile } from "@/components/ui/IntakeForm";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Trader Paperwork Portal | Your business checklist" },
+      { title: "Kagjaat | Your business paperwork" },
       {
         name: "description",
         content: "A simple, private starter checklist for your business paperwork.",
       },
-      { property: "og:title", content: "Trader Paperwork Portal" },
+      { property: "og:title", content: "Kagjaat" },
       {
         property: "og:description",
         content: "Get a clearer first step for your business paperwork.",
@@ -44,316 +39,449 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const steps = [
-  { title: "Business basics", note: "Tell us what your business is called." },
-  { title: "What you do", note: "We’ll shape the starter list around your work." },
-  { title: "Your scale", note: "A few details help us surface useful checks." },
-  { title: "Where you trade", note: "Set your location and export plans." },
-];
+const ownershipLabels: Record<string, string> = {
+  prop: "Proprietorship",
+  partner: "Partnership",
+  llp: "LLP",
+  company: "Company",
+};
+const sectorLabels: Record<string, string> = {
+  manufacturing: "Manufacturing",
+  retail: "Retail & wholesale",
+  food: "Food & beverages",
+  agriculture: "Agriculture",
+  apparel: "Textiles & apparel",
+  construction: "Construction",
+  transport: "Transport & logistics",
+  it: "IT & software",
+  healthcare: "Healthcare",
+  professional: "Professional services",
+};
+const workerCounts: Record<string, number> = {
+  "0": 0,
+  "1-9": 1,
+  "10-19": 10,
+  "20-49": 20,
+  "50+": 50,
+};
+const turnoverBands: Record<string, string> = {
+  lt20: "under-20l",
+  "20-40": "20-40l",
+  "40-150": "40l-1.5cr",
+  "150-500": "1.5-5cr",
+  gt500: "above-5cr",
+};
+const PAPERWORK_HISTORY_KEY = "__kagjaatView";
+type PaperworkHistoryState = {
+  __kagjaatView?: { session: string; view: "form" | "documents" };
+};
 
-const entityTypes = ["Proprietorship", "Partnership", "LLP", "Company"];
-const sectors = ["Apparel", "Food processing", "Handicrafts", "Other"];
-const businessStages = ["Planning", "Recently started", "Growing"];
-const groupTabs: { id: "all" | ChecklistGroup; label: string }[] = [
-  { id: "all", label: "Everything" },
-  { id: "must-do", label: "Must do" },
-  { id: "do-later", label: "Do later" },
-  { id: "benefits", label: "Benefits" },
-];
+function buildWhatsAppMessage(
+  items: ChecklistItem[],
+  tradeDocuments: TradePaperwork | null,
+): string {
+  const sections = items.map(
+    (item) => `${item.title}\n${item.documents.map((document) => `• ${document}`).join("\n")}`,
+  );
+  if (tradeDocuments) {
+    sections.push(
+      `${tradeDocuments.title}\n${tradeDocuments.documents.map((document) => `• ${document}`).join("\n")}`,
+    );
+  }
+  return ["Paperwork documents to prepare:", ...sections].join("\n\n");
+}
+
+function downloadSpreadsheet(
+  items: ChecklistItem[],
+  tradeDocuments: TradePaperwork | null,
+  tradeFlow: TradeFlow | "",
+  sector: string,
+): void {
+  const rows = [
+    ["Paperwork", "Documents / checks", "Estimated cost", "Approximate time", "Official websites"],
+    ...items.map((item) => [
+      item.title,
+      item.documents.join("; "),
+      "See official portal for current fees",
+      item.estimatedDays,
+      item.websites.map((website) => `${website.label}: ${website.url}`).join("; "),
+    ]),
+    ...(tradeDocuments
+      ? [
+          [
+            tradeDocuments.title,
+            tradeDocuments.documents.join("; "),
+            "Fees and customs charges vary",
+            tradeDocuments.estimatedDays,
+            tradeDocuments.websites.map((website) => `${website.label}: ${website.url}`).join("; "),
+          ],
+        ]
+      : []),
+    ...(tradeDocuments && tradeFlow
+      ? TRADE_MARKET_GUIDES.flatMap((market) =>
+          getMarketDocuments(market, tradeFlow, sector).map((document) => [
+            `${tradeFlow === "export" ? "Selling to" : "Buying from"} ${market.name}`,
+            document.name,
+            document.cost,
+            "—",
+            `${document.linkLabel}: ${document.linkUrl}`,
+          ]),
+        )
+      : []),
+  ];
+  const csv = `\uFEFF${rows.map((row) => row.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(",")).join("\r\n")}`;
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "kagjaat-paperwork.csv";
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 function Index() {
+  const router = useRouter();
   const [profile, setProfile] = useState<BusinessProfile>(DEFAULT_PROFILE);
+  const [intakeProfile, setIntakeProfile] = useState<IntakeProfile | null>(null);
   const [isDashboard, setIsDashboard] = useState(false);
-  const [step, setStep] = useState(0);
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
-  const [expandedIds, setExpandedIds] = useState<string[]>(["business-proof"]);
-  const [activeGroup, setActiveGroup] = useState<"all" | ChecklistGroup>("all");
+  const [intakeKey, setIntakeKey] = useState(0);
+  const [tradeFlow, setTradeFlow] = useState<"" | "export" | "import">("");
+  const historySession = useRef<string | null>(null);
 
   useEffect(() => {
-    const saved = readSavedPortal();
-    if (saved) {
-      setProfile(saved.profile);
-      setCompletedIds(saved.completedIds);
-      setIsDashboard(true);
-    }
+    const session = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    historySession.current = session;
+    const restoreView = (event: PopStateEvent) => {
+      const state = event.state as PaperworkHistoryState | null;
+      const marker = state?.[PAPERWORK_HISTORY_KEY];
+      setIsDashboard(marker?.session === session && marker.view === "documents");
+    };
+    window.addEventListener("popstate", restoreView);
+    return () => window.removeEventListener("popstate", restoreView);
   }, []);
 
-  const items = useMemo(() => getChecklistItems(profile), [profile]);
-  const visibleItems = activeGroup === "all" ? items : items.filter((item) => item.group === activeGroup);
-  const completedCount = items.filter((item) => completedIds.includes(item.id)).length;
-  const progress = items.length === 0 ? 0 : Math.round((completedCount / items.length) * 100);
-  const stepInfo = steps[step] ?? steps[0]!;
-
-  function updateProfile<K extends keyof BusinessProfile>(key: K, value: BusinessProfile[K]) {
-    setProfile((current) => ({ ...current, [key]: value }));
+  function recordHistoryView(view: "form" | "documents", replace = false) {
+    const session = historySession.current;
+    if (!session) return;
+    const state = {
+      ...router.history.location.state,
+      [PAPERWORK_HISTORY_KEY]: { session, view },
+    };
+    if (replace) {
+      router.history.replace(router.history.location.href, state);
+    } else {
+      router.history.push(router.history.location.href, state);
+    }
   }
 
-  function finishSetup() {
-    savePortal(profile, completedIds);
+  const items = useMemo(() => getChecklistItems(profile), [profile]);
+  const activeTradeFlow: TradeFlow | null = tradeFlow || null;
+  const tradeDocuments = activeTradeFlow ? TRADE_PAPERWORK[activeTradeFlow] : null;
+  const shareMessage = buildWhatsAppMessage(items, tradeDocuments);
+  function finishSetup(intake: IntakeProfile) {
+    setIntakeProfile({
+      ...intake,
+      has: [...intake.has],
+    });
+    setProfile({
+      entityType: ownershipLabels[intake.ownership] ?? intake.ownership,
+      sector: sectorLabels[intake.sector] ?? intake.sector,
+      activity: {
+        make: "Manufacture only",
+        trade: "Sell only",
+        both: "Manufacture and sell",
+        services: "Services",
+      }[intake.activity],
+      workerCount: workerCounts[intake.workers] ?? 0,
+      turnover: turnoverBands[intake.sales] ?? "",
+      interstateSales: intake.interstate,
+      machines: intake.machines,
+      has: intake.has,
+      businessStage: "Planning",
+      state: intake.state,
+      district: intake.district,
+      exports: intake.export,
+      imports: false,
+      destinations: "",
+    });
+    setTradeFlow(intake.export ? "export" : "");
+    recordHistoryView("documents");
     setIsDashboard(true);
   }
 
-  function toggleComplete(itemId: string) {
-    const next = completedIds.includes(itemId)
-      ? completedIds.filter((id) => id !== itemId)
-      : [...completedIds, itemId];
-    setCompletedIds(next);
-    savePortal(profile, next);
-  }
-
-  function toggleExpanded(itemId: string) {
-    setExpandedIds((current) =>
-      current.includes(itemId) ? current.filter((id) => id !== itemId) : [...current, itemId],
-    );
-  }
-
   function startEditing() {
-    setStep(0);
+    recordHistoryView("form", true);
+    setIntakeKey((current) => current + 1);
     setIsDashboard(false);
   }
 
   return (
     <div className="portal-shell">
       <header className="portal-topbar">
-        <a className="portal-wordmark" href="/" aria-label="Trader Paperwork Portal home">
-          <span className="wordmark-text">trader<span>paperwork</span></span>
-          <span className="wordmark-caption">PORTAL</span>
-        </a>
-        <div className="topbar-right">
-          <span className="privacy-pill"><ShieldCheck size={15} aria-hidden="true" /> Saved on this device</span>
-          {isDashboard && (
-            <button className="button button-outline print-button" type="button" onClick={() => window.print()}>
-              <Printer size={16} aria-hidden="true" /> Print checklist
-            </button>
-          )}
-        </div>
+        <Link className="portal-wordmark" to="/" aria-label="Kagjaat home">
+          <span className="wordmark-text">Kagjaat</span>
+          <span className="brand-tagline">“A clear start for your business.”</span>
+        </Link>
       </header>
 
       {!isDashboard ? (
-        <main className="wizard-layout">
-          <section className="wizard-card" aria-labelledby="setup-title">
-            <div className="wizard-intro">
-              <span className="eyebrow"><Sparkles size={14} aria-hidden="true" /> YOUR FIRST STEP</span>
-              <h1 id="setup-title">Let’s set up your business profile</h1>
-              <p>Answer a few quick questions. We’ll turn them into a simple paperwork checklist.</p>
+        <IntakeForm key={intakeKey} initialProfile={intakeProfile} onSubmit={finishSetup} />
+      ) : (
+        <main className="paperwork-layout">
+          <div className="paperwork-heading">
+            <div>
+              <span className="eyebrow">YOUR PAPERWORK LIST</span>
+              <h1>Documents to get ready</h1>
+              <p>
+                These are the major documents commonly needed for your answers, based on official
+                government sources. This is not official documentation; confirm current requirements
+                with the relevant authority.
+              </p>
             </div>
-
-            <div className="step-progress-wrap">
-              <div className="step-progress-copy"><span>STEP {step + 1} OF {steps.length}</span><span>{stepInfo.title}</span></div>
-              <div className="step-progress-track" role="progressbar" aria-label="Profile setup progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((step + 1) / steps.length) * 100)}>
-                <span style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
-              </div>
+            <div className="paperwork-actions">
+              <details className="share-menu">
+                <summary className="button button-outline">
+                  <Share2 size={16} aria-hidden="true" /> Share / download
+                </summary>
+                <div className="share-actions">
+                  <a
+                    className="share-action"
+                    href={`https://wa.me/?text=${encodeURIComponent(shareMessage)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <MessageCircle size={16} aria-hidden="true" /> Share list on WhatsApp
+                  </a>
+                  <button className="share-action" type="button" onClick={() => window.print()}>
+                    <FileText size={16} aria-hidden="true" /> Save as PDF
+                  </button>
+                  <button
+                    className="share-action"
+                    type="button"
+                    onClick={() =>
+                      downloadSpreadsheet(items, tradeDocuments, tradeFlow, profile.sector)
+                    }
+                  >
+                    <FileSpreadsheet size={16} aria-hidden="true" /> Download Excel spreadsheet
+                    (CSV)
+                  </button>
+                </div>
+              </details>
+              <button className="button button-outline" type="button" onClick={startEditing}>
+                Edit answers
+              </button>
             </div>
+          </div>
 
-            <div className="question-area">
-              <div className="question-heading">
-                <span className="question-number">0{step + 1}</span>
-                <div><h2>{stepInfo.title}</h2><p>{stepInfo.note}</p></div>
-              </div>
-
-              {step === 0 && (
-                <div className="question-fields">
-                  <label className="field-label" htmlFor="business-name">Business name <span>Optional for now</span></label>
-                  <input id="business-name" className="text-input" value={profile.businessName} placeholder="e.g. North Star Garments" onChange={(event) => updateProfile("businessName", event.target.value)} />
-                  <fieldset className="choice-fieldset">
-                    <legend>Business type</legend>
-                    <div className="choice-grid choice-grid-four">
-                      {entityTypes.map((option) => <ChoiceButton key={option} selected={profile.entityType === option} onClick={() => updateProfile("entityType", option)}>{option}</ChoiceButton>)}
-                    </div>
-                  </fieldset>
-                </div>
-              )}
-
-              {step === 1 && (
-                <div className="question-fields">
-                  <fieldset className="choice-fieldset">
-                    <legend>Sector</legend>
-                    <div className="choice-grid choice-grid-two">
-                      {sectors.map((option) => <ChoiceButton key={option} selected={profile.sector === option} onClick={() => updateProfile("sector", option)}>{option}</ChoiceButton>)}
-                    </div>
-                  </fieldset>
-                  <label className="field-label" htmlFor="business-activity">Main activity</label>
-                  <input id="business-activity" className="text-input" value={profile.activity} placeholder="e.g. Garment manufacturing" onChange={(event) => updateProfile("activity", event.target.value)} />
-                  <p className="field-hint">The starter catalogue is focused on West Bengal apparel. Other choices still get the general checklist.</p>
-                </div>
-              )}
-
-              {step === 2 && (
-                <div className="question-fields">
-                  <div className="field-row">
-                    <label className="field-label" htmlFor="worker-count">Number of workers <span>Approximate</span></label>
-                    <input id="worker-count" className="text-input" type="number" min="0" value={profile.workerCount} onChange={(event) => updateProfile("workerCount", Math.max(0, Number(event.target.value) || 0))} />
-                  </div>
-                  <div className="field-row">
-                    <label className="field-label" htmlFor="turnover">Annual turnover <span>Approximate, ₹</span></label>
-                    <input id="turnover" className="text-input" inputMode="decimal" value={profile.turnover} placeholder="e.g. 25 lakh" onChange={(event) => updateProfile("turnover", event.target.value)} />
-                  </div>
-                  <fieldset className="choice-fieldset">
-                    <legend>Business stage</legend>
-                    <div className="choice-grid choice-grid-three">
-                      {businessStages.map((option) => <ChoiceButton key={option} selected={profile.businessStage === option} onClick={() => updateProfile("businessStage", option)}>{option}</ChoiceButton>)}
-                    </div>
-                  </fieldset>
-                </div>
-              )}
-
-              {step === 3 && (
-                <div className="question-fields">
-                  <div className="field-row">
-                    <label className="field-label" htmlFor="state">State</label>
-                    <input id="state" className="text-input" value={profile.state} onChange={(event) => updateProfile("state", event.target.value)} />
-                  </div>
-                  <div className="field-row">
-                    <label className="field-label" htmlFor="district">City or district <span>Optional</span></label>
-                    <input id="district" className="text-input" value={profile.district} placeholder="e.g. Howrah" onChange={(event) => updateProfile("district", event.target.value)} />
-                  </div>
-                  <fieldset className="choice-fieldset">
-                    <legend>Do you plan to export?</legend>
-                    <div className="choice-grid choice-grid-two">
-                      <ChoiceButton selected={profile.exports} onClick={() => updateProfile("exports", true)}>Yes, or already do</ChoiceButton>
-                      <ChoiceButton selected={!profile.exports} onClick={() => updateProfile("exports", false)}>Not yet</ChoiceButton>
-                    </div>
-                  </fieldset>
-                  {profile.exports && (
-                    <div className="field-row">
-                      <label className="field-label" htmlFor="destinations">Export destinations <span>Optional</span></label>
-                      <input id="destinations" className="text-input" value={profile.destinations} placeholder="e.g. Bangladesh, UAE" onChange={(event) => updateProfile("destinations", event.target.value)} />
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            <div className="wizard-footer">
-              {step > 0 ? <button className="button button-quiet" type="button" onClick={() => setStep((current) => Math.max(0, current - 1))}><ArrowLeft size={16} aria-hidden="true" /> Back</button> : <span className="footer-note">No account needed</span>}
-              {step < steps.length - 1 ? (
-                <button className="button button-primary" type="button" onClick={() => setStep((current) => Math.min(steps.length - 1, current + 1))}>Continue <ArrowRight size={16} aria-hidden="true" /></button>
-              ) : (
-                <button className="button button-primary" type="button" onClick={finishSetup}>Build my checklist <ArrowRight size={16} aria-hidden="true" /></button>
-              )}
-            </div>
+          <section className="paperwork-list" aria-label="Documents to prepare">
+            {items.length ? (
+              items.map((item) => <RequirementCard key={item.id} item={item} />)
+            ) : (
+              <p className="empty-paperwork">
+                No registration documents match these answers right now.
+              </p>
+            )}
           </section>
 
-          <aside className="wizard-aside">
-            <div className="aside-icon"><FileCheck2 size={22} aria-hidden="true" /></div>
-            <p className="eyebrow">A CALMER WAY TO START</p>
-            <h2>One clear next step at a time.</h2>
-            <p className="aside-copy">Your answers help us sort the paperwork that may matter to your business—without making you dig through a long list first.</p>
-            <div className="aside-points">
-              <div><span className="point-icon"><Check size={14} aria-hidden="true" /></span><span>Relevant starter documents</span></div>
-              <div><span className="point-icon"><Check size={14} aria-hidden="true" /></span><span>Progress saved on this device</span></div>
-              <div><span className="point-icon"><Check size={14} aria-hidden="true" /></span><span>Items needing confirmation are marked</span></div>
-            </div>
-            <div className="starter-scope"><MapPin size={16} aria-hidden="true" /><span>Starter setup: <strong>West Bengal · Apparel</strong></span></div>
-          </aside>
-        </main>
-      ) : (
-        <main className="dashboard-layout">
-          <div className="dashboard-heading">
-            <div>
-              <span className="eyebrow">YOUR BUSINESS PAPERWORK</span>
-              <h1>{profile.businessName.trim() ? `A clearer start for ${profile.businessName.trim()}` : "Your business essentials"}</h1>
-              <p>A practical starter checklist shaped by your answers. Confirm official requirements before applying.</p>
-            </div>
-            <button className="button button-outline edit-button" type="button" onClick={startEditing}>Edit answers</button>
-          </div>
+          <section
+            className={`trade-paperwork-picker ${tradeDocuments ? "has-trade-docs" : ""}`}
+            aria-labelledby="trade-paperwork-title"
+          >
+            <h2 id="trade-paperwork-title">Export or import paperwork</h2>
+            <label htmlFor="trade-flow">Choose a list</label>
+            <select
+              id="trade-flow"
+              className="text-input"
+              value={tradeFlow}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                const nextFlow = value === "export" || value === "import" ? value : "";
+                setTradeFlow(nextFlow);
+                setProfile((current) => ({ ...current, imports: nextFlow === "import" }));
+              }}
+            >
+              <option value="">Select export or import</option>
+              <option value="export">Export paperwork</option>
+              <option value="import">Import paperwork</option>
+            </select>
+            {activeTradeFlow && tradeDocuments && (
+              <>
+                <TradePaperworkCard paperwork={tradeDocuments} />
+                <section className="trade-markets" aria-labelledby="trade-markets-title">
+                  <div className="trade-markets-heading">
+                    <h3 id="trade-markets-title">Trade agreements and country-specific checks</h3>
+                    <p>
+                      Status checked against official sources on 20 December 2026. Only additional
+                      country-specific documents are listed below.
+                    </p>
+                  </div>
+                  <div className="trade-market-list">
+                    {TRADE_MARKET_GUIDES.map((market) => (
+                      <TradeMarketCard
+                        key={market.id}
+                        market={market}
+                        flow={activeTradeFlow}
+                        sector={profile.sector}
+                      />
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
+          </section>
 
-          <div className="dashboard-grid">
-            <section className="checklist-column" aria-label="Your paperwork checklist">
-              <div className="progress-card">
-                <div className="progress-topline">
-                  <div className="progress-icon"><ClipboardCheck size={19} aria-hidden="true" /></div>
-                  <div className="progress-copy"><span className="eyebrow">YOUR PROGRESS</span><strong>{completedCount} of {items.length} items checked off</strong></div>
-                  <span className="progress-percent">{progress}%</span>
-                </div>
-                <div className="checklist-progress-track" role="progressbar" aria-label="Checklist completion" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><span style={{ width: `${progress}%` }} /></div>
-                <p className="progress-footnote">Start with the business proof pack, then review what applies to your plans.</p>
-              </div>
-
-              <div className="checklist-tools">
-                <div><h2>Your checklist</h2><p>{items.length} starter items based on your profile</p></div>
-                <div className="filter-tabs" role="tablist" aria-label="Filter checklist items">
-                  {groupTabs.map((tab) => <button key={tab.id} className={`filter-tab ${activeGroup === tab.id ? "is-active" : ""}`} type="button" role="tab" aria-selected={activeGroup === tab.id} onClick={() => setActiveGroup(tab.id)}>{tab.label}{tab.id !== "all" && <span>{items.filter((item) => item.group === tab.id).length}</span>}</button>)}
-                </div>
-              </div>
-
-              {groupTabs.slice(1).map((tab) => {
-                const groupItems = visibleItems.filter((item) => item.group === tab.id);
-                if (groupItems.length === 0) return null;
-                return (
-                  <section className="checklist-section" key={tab.id} aria-label={tab.label}>
-                    <div className="section-heading"><h3>{tab.label}</h3><span>{groupItems.length} {groupItems.length === 1 ? "item" : "items"}</span></div>
-                    <div className="item-stack">{groupItems.map((item) => <ChecklistCard key={item.id} item={item} completed={completedIds.includes(item.id)} expanded={expandedIds.includes(item.id)} onToggleComplete={() => toggleComplete(item.id)} onToggleExpanded={() => toggleExpanded(item.id)} />)}</div>
-                  </section>
-                );
-              })}
-
-              <div className="verify-note"><ShieldCheck size={17} aria-hidden="true" /><p><strong>Good to know</strong> — this is a starter guide, not legal advice. Fees, thresholds and exact document lists can change; check with the relevant official authority before filing.</p></div>
-            </section>
-
-            <aside className="dashboard-aside" aria-label="Business profile summary">
-              <section className="profile-card">
-                <div className="side-card-heading"><div className="profile-avatar">{(profile.businessName.trim()[0] ?? profile.entityType[0] ?? "B").toUpperCase()}</div><div><span className="eyebrow">YOUR PROFILE</span><h2>{profile.businessName.trim() || "Your business"}</h2></div></div>
-                <div className="profile-details">
-                  <ProfileRow icon={<FileText size={15} aria-hidden="true" />} label="Business type" value={profile.entityType} />
-                  <ProfileRow icon={<Sparkles size={15} aria-hidden="true" />} label="Sector" value={profile.sector} />
-                  <ProfileRow icon={<MapPin size={15} aria-hidden="true" />} label="Location" value={[profile.district, profile.state].filter(Boolean).join(", ")} />
-                  <ProfileRow icon={<ClipboardCheck size={15} aria-hidden="true" />} label="Workers" value={String(profile.workerCount)} />
-                </div>
-                <button className="profile-edit-link" type="button" onClick={startEditing}>Update business details <ArrowRight size={15} aria-hidden="true" /></button>
-              </section>
-
-              <section className="next-step-card">
-                <div className="next-step-icon"><FileText size={18} aria-hidden="true" /></div>
-                <span className="eyebrow">A GOOD PLACE TO BEGIN</span>
-                <h2>Gather your business proof pack</h2>
-                <p>Having your identity, business and address papers together makes later applications easier.</p>
-                <button className="next-step-link" type="button" onClick={() => {
-                  setActiveGroup("must-do");
-                  setExpandedIds((current) => current.includes("business-proof") ? current : [...current, "business-proof"]);
-                }}>See the document list <ArrowRight size={15} aria-hidden="true" /></button>
-              </section>
-
-              <p className="local-save-note"><ShieldCheck size={15} aria-hidden="true" /> Your profile and checklist are stored only in this browser.</p>
-            </aside>
-          </div>
+          <p className="paperwork-disclaimer">
+            These are planning estimates, not guaranteed processing times. Authorities may ask for
+            more documents or take longer to review an application.
+          </p>
         </main>
       )}
-      <footer className="portal-footer"><span>Trader Paperwork Portal</span><span>Built for a clearer first step.</span></footer>
+      <footer className="portal-footer">
+        <span>Kagjaat</span>
+        <span>A clear start for your business.</span>
+      </footer>
     </div>
   );
 }
 
-function ChoiceButton({ children, selected, onClick }: { children: string; selected: boolean; onClick: () => void }) {
-  return <button className={`choice-button ${selected ? "is-selected" : ""}`} type="button" aria-pressed={selected} onClick={onClick}>{children}{selected && <Check size={15} aria-hidden="true" />}</button>;
-}
-
-function ChecklistCard({ item, completed, expanded, onToggleComplete, onToggleExpanded }: {
-  item: ChecklistItem;
-  completed: boolean;
-  expanded: boolean;
-  onToggleComplete: () => void;
-  onToggleExpanded: () => void;
-}) {
+function RequirementCard({ item }: { item: ChecklistItem }) {
   return (
-    <article className={`checklist-item ${completed ? "is-complete" : ""}`}>
-      <div className="item-main-row">
-        <button className="completion-toggle" type="button" aria-label={completed ? `Mark ${item.title} incomplete` : `Mark ${item.title} complete`} aria-pressed={completed} onClick={onToggleComplete}>{completed && <Check size={14} aria-hidden="true" />}</button>
-        <div className="item-copy"><div className="item-title-line"><h4>{item.title}</h4><span className={`item-badge ${item.badgeTone}`}>{item.badge}</span></div><p>{item.summary}</p></div>
-        <button className="expand-toggle" type="button" aria-label={`${expanded ? "Hide" : "Show"} details for ${item.title}`} aria-expanded={expanded} onClick={onToggleExpanded}>{expanded ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}</button>
-      </div>
-      {expanded && (
-        <div className="item-details">
-          <p className="detail-description">{item.detail}</p>
-          <div className="document-list-heading">Documents to gather</div>
-          <ul>{item.documents.map((document) => <li key={document}><span className="document-bullet"><Check size={11} aria-hidden="true" /></span>{document}</li>)}</ul>
-          <p className="next-action"><strong>Next step:</strong> {item.nextStep}</p>
+    <details className="paperwork-card">
+      <summary className="paperwork-card-summary">
+        <div className="paperwork-card-heading">
+          <div>
+            <h2>{item.title}</h2>
+            <p>{item.summary}</p>
+          </div>
         </div>
-      )}
-    </article>
+        <ChevronDown className="paperwork-chevron" size={20} aria-hidden="true" />
+      </summary>
+      <div className="paperwork-card-content">
+        <h3 className="paperwork-section-title">Things required</h3>
+        <ul className="paperwork-documents">
+          {item.documents.map((document) => (
+            <li key={document}>{document}</li>
+          ))}
+        </ul>
+        <p className="paperwork-detail">{item.detail}</p>
+        {item.id === "iec" && item.websites[0] && (
+          <a
+            className="paperwork-apply-link"
+            href={item.websites[0].url}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Apply for IEC on the official DGFT portal
+          </a>
+        )}
+        <div className="paperwork-meta">
+          <p>
+            <strong>Approximate time</strong>
+            <span>{item.estimatedDays}</span>
+          </p>
+          <div>
+            <strong>Official website</strong>
+            {item.websites.map((website) => (
+              <a key={website.url} href={website.url} target="_blank" rel="noreferrer">
+                {website.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </details>
   );
 }
 
-function ProfileRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
-  return <div className="profile-row"><span className="profile-row-icon">{icon}</span><span className="profile-row-label">{label}</span><strong>{value || "Not added"}</strong></div>;
+function TradePaperworkCard({ paperwork }: { paperwork: TradePaperwork }) {
+  return (
+    <details className="paperwork-card trade-paperwork-card">
+      <summary className="paperwork-card-summary">
+        <div className="paperwork-card-heading">
+          <div>
+            <h3>{paperwork.title}</h3>
+            <p>{paperwork.note}</p>
+          </div>
+        </div>
+        <ChevronDown className="paperwork-chevron" size={20} aria-hidden="true" />
+      </summary>
+      <div className="paperwork-card-content">
+        <h3 className="paperwork-section-title">Things required</h3>
+        <ul className="paperwork-documents">
+          {paperwork.documents.map((document) => (
+            <li key={document}>{document}</li>
+          ))}
+        </ul>
+        <div className="paperwork-meta">
+          <p>
+            <strong>Approximate time</strong>
+            <span>{paperwork.estimatedDays}</span>
+          </p>
+          <div>
+            <strong>Official websites</strong>
+            {paperwork.websites.map((website) => (
+              <a key={website.url} href={website.url} target="_blank" rel="noreferrer">
+                {website.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </details>
+  );
+}
+
+function TradeMarketCard({
+  market,
+  flow,
+  sector,
+}: {
+  market: TradeMarketGuide;
+  flow: TradeFlow;
+  sector: string;
+}) {
+  const action = flow === "export" ? "Selling to" : "Buying from";
+  const documents = getMarketDocuments(market, flow, sector);
+  return (
+    <details className="trade-market-card">
+      <summary className="trade-market-summary">
+        <span className="trade-market-flag" aria-hidden="true">
+          {market.flag}
+        </span>
+        <span className="trade-market-name">{market.name}</span>
+        <span className={`trade-status trade-status-${market.status}`}>{market.statusLabel}</span>
+        <ChevronDown className="paperwork-chevron" size={18} aria-hidden="true" />
+      </summary>
+      <div className="trade-market-content">
+        <p className="trade-market-status-note">{market.statusNote}</p>
+        <p className="trade-market-benefit">{getMarketSummary(market, sector)}</p>
+        <h4>
+          {action} {market.name}
+        </h4>
+        {documents.length > 0 && (
+          <>
+            <h5>Additional documents</h5>
+            <ul className="trade-market-documents">
+              {documents.map((document) => (
+                <li className="trade-market-document" key={document.id}>
+                  <span>{document.name}</span>
+                  <span className="trade-market-document-cost">{document.cost}</span>
+                  <a href={document.linkUrl} target="_blank" rel="noreferrer">
+                    {document.linkLabel}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <div className="trade-market-sources">
+          <strong>Agreement status sources</strong>
+          {market.websites.map((website) => (
+            <a key={website.url} href={website.url} target="_blank" rel="noreferrer">
+              {website.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </details>
+  );
 }

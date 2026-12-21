@@ -43,6 +43,7 @@ export const Route = createFileRoute("/")({
 
 const ownershipLabels: Record<string, string> = {
   prop: "Sole proprietor",
+
   partner: "Partnership",
   llp: "LLP",
   company: "Company",

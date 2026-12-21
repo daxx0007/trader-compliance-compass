@@ -27,11 +27,11 @@
     "ownership": [
       {
         "id": "prop",
-        "label": "Only me"
+        "label": "Sole Proprietor"
       },
       {
         "id": "partner",
-        "label": "With a partner"
+        "label": "Partnership"
       },
       {
         "id": "llp",

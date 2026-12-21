@@ -74,8 +74,8 @@ const STATES = [
 ];
 
 const OWNERSHIP: Opt[] = [
-  { id: "prop", label: "Only me" },
-  { id: "partner", label: "With a partner" },
+  { id: "prop", label: "Sole proprietor" },
+  { id: "partner", label: "Partnership" },
   { id: "llp", label: "LLP" },
   { id: "company", label: "Company" },
 ];

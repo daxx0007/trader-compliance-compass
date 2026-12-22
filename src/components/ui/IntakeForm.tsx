@@ -83,10 +83,10 @@ const OWNERSHIP: Opt[] = [
 const SECTORS: Opt[] = COMPLIANCE_SECTORS;
 
 const ACTIVITY: Opt[] = [
-  { id: "make", label: "I manufacture or make products" },
-  { id: "trade", label: "I only buy and sell" },
-  { id: "both", label: "I make and sell" },
-  { id: "services", label: "I provide services" },
+  { id: "make", label: "Manufacturing" },
+  { id: "trade", label: "Wholesale or retail trade" },
+  { id: "both", label: "Manufacturing and trade" },
+  { id: "services", label: "Services" },
 ];
 
 const WORKERS: Opt[] = [
@@ -349,7 +349,7 @@ export default function IntakeForm({
           </p>
         </Q>
 
-        <Q n={4} title="What do you make or sell?">
+        <Q n={4} title="Which activity best describes your business operations?">
           <Tiles
             options={ACTIVITY}
             value={activity}

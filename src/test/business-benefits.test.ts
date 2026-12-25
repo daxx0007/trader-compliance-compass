@@ -15,11 +15,16 @@ describe("business benefit guide", () => {
       ...DEFAULT_PROFILE,
       activity: "Manufacture only",
     });
+    const makeBenefits = getBusinessBenefits({
+      ...DEFAULT_PROFILE,
+      activity: "make",
+    });
 
     expect(traderBenefits.map((benefit) => benefit.id)).toContain("cgtmse");
     expect(traderBenefits.map((benefit) => benefit.id)).toContain("gem");
     expect(traderBenefits.map((benefit) => benefit.id)).toContain("west-bengal-services");
     expect(traderBenefits.map((benefit) => benefit.id)).not.toContain("zed");
     expect(manufacturerBenefits.map((benefit) => benefit.id)).toContain("zed");
+    expect(makeBenefits.map((benefit) => benefit.id)).toContain("zed");
   });
 });

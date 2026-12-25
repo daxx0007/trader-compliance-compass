@@ -1,0 +1,338 @@
+{
+  "approvals": [
+    {
+      "id": "udyam",
+      "name": "MSME / Udyam registration",
+      "sectors": ["all"],
+      "when": "Optional and eligibility-based",
+      "trigger": "Plant/equipment investment and turnover; both ceilings apply",
+      "links": [
+        { "label": "Apply for Udyam", "url": "https://udyamregistration.gov.in/" },
+        {
+          "label": "Official thresholds and guidance",
+          "url": "https://www.udyamregistration.gov.in/Important.aspx"
+        }
+      ]
+    },
+    {
+      "id": "gst",
+      "name": "GST registration",
+      "sectors": ["all"],
+      "when": "Conditional; compulsory-registration cases may apply regardless of turnover",
+      "trigger": "Turnover, state, supply type, interstate/e-commerce activity, and exceptions",
+      "links": [
+        { "label": "GST portal", "url": "https://www.gst.gov.in/" },
+        { "label": "GST portal and current rules", "url": "https://www.gst.gov.in/" }
+      ]
+    },
+    {
+      "id": "epfo",
+      "name": "EPFO employer registration",
+      "sectors": ["all"],
+      "when": "Conditional for covered establishments",
+      "trigger": "Establishment type and generally 20 or more employees",
+      "links": [
+        {
+          "label": "EPFO employer portal",
+          "url": "https://unifiedportal-emp.epfindia.gov.in/epfo/"
+        },
+        { "label": "EPFO official guidance", "url": "https://www.epfindia.gov.in/" }
+      ]
+    },
+    {
+      "id": "esic",
+      "name": "ESIC employer registration",
+      "sectors": ["all"],
+      "when": "Conditional for covered establishments in implemented areas",
+      "trigger": "Establishment category, employee count, wage ceiling, and notified area",
+      "links": [
+        { "label": "ESIC portal", "url": "https://www.esic.gov.in/" },
+        { "label": "ESIC official guidance", "url": "https://www.esic.gov.in/" }
+      ]
+    },
+    {
+      "id": "fssai",
+      "name": "FSSAI registration / licence",
+      "sectors": [
+        "agriculture",
+        "manufacturing",
+        "trade",
+        "transport",
+        "hospitality",
+        "healthcare",
+        "education",
+        "tourism"
+      ],
+      "when": "Required for food business operators; licence category depends on activity",
+      "trigger": "Kind of Business, turnover, capacity, number of states, and import/export activity",
+      "links": [
+        { "label": "Apply through FoSCoS", "url": "https://foscos.fssai.gov.in/" },
+        {
+          "label": "FoSCoS eligibility and checklist",
+          "url": "https://foscos.fssai.gov.in/search-eligibility/Reg"
+        }
+      ]
+    },
+    {
+      "id": "wbpcb",
+      "name": "WBPCB Consent to Establish / Operate",
+      "sectors": [
+        "agriculture",
+        "mining",
+        "manufacturing",
+        "construction",
+        "hospitality",
+        "healthcare",
+        "energy",
+        "waste",
+        "tourism"
+      ],
+      "when": "Conditional; activity and pollution category determine requirements",
+      "trigger": "Process, pollution category, investment, emissions, effluent, waste, and location",
+      "links": [
+        { "label": "WBPCB online application portal", "url": "https://online.wbpcb.gov.in/" },
+        { "label": "WBPCB consent guidance", "url": "https://www.wbpcb.gov.in/consent-to-operate" }
+      ]
+    },
+    {
+      "id": "factory-plan",
+      "name": "Factory plan approval",
+      "sectors": ["manufacturing"],
+      "when": "Conditional for factory premises",
+      "trigger": "Workers, power/machinery, process, and statutory factory definition",
+      "links": [
+        { "label": "Directorate of Factories portal", "url": "https://factories.wb.gov.in/" },
+        {
+          "label": "Official factory checklist",
+          "url": "https://factories.wb.gov.in/main/files/contents/eodb/checklist.pdf"
+        }
+      ]
+    },
+    {
+      "id": "factory-licence",
+      "name": "Factory registration and licence",
+      "sectors": ["manufacturing"],
+      "when": "Conditional under current factory law",
+      "trigger": "Workers, installed power, process, and hazardous-process status",
+      "links": [
+        { "label": "Directorate of Factories portal", "url": "https://factories.wb.gov.in/" },
+        {
+          "label": "West Bengal single-window information sheet",
+          "url": "https://silpasathi.wb.gov.in/comprehensive-information-sheet"
+        }
+      ]
+    },
+    {
+      "id": "trade-licence",
+      "name": "Municipal trade licence / Certificate of Enlistment",
+      "sectors": ["all"],
+      "when": "Generally required according to local-body rules and business activity",
+      "trigger": "Municipality, business activity, premises, and local rules",
+      "links": [
+        {
+          "label": "Apply through West Bengal PACE",
+          "url": "https://edistrict.wb.gov.in/PACE/login.do"
+        },
+        {
+          "label": "West Bengal e-District portal",
+          "url": "https://edistrict.wb.gov.in/portal/home"
+        }
+      ]
+    },
+    {
+      "id": "shops-establishment",
+      "name": "Shops & Establishments registration / intimation",
+      "sectors": ["all"],
+      "when": "Conditional under applicable West Bengal rules",
+      "trigger": "Establishment type, employee count, and current state rules",
+      "links": [
+        { "label": "West Bengal Labour e-services", "url": "https://lc.wb.gov.in/e-services" },
+        {
+          "label": "West Bengal Labour e-services checklist",
+          "url": "https://lc.wb.gov.in/e-services"
+        }
+      ]
+    },
+    {
+      "id": "fire-safety",
+      "name": "Fire safety recommendation / certificate / licence",
+      "sectors": [
+        "manufacturing",
+        "construction",
+        "real-estate",
+        "transport",
+        "hospitality",
+        "healthcare",
+        "education",
+        "media",
+        "energy",
+        "tourism"
+      ],
+      "when": "Conditional by building use and fire-risk classification",
+      "trigger": "Building height, floor area, occupancy, use, storage, and fire load",
+      "links": [
+        { "label": "West Bengal Fire & Emergency Services", "url": "https://wbfes.gov.in/" },
+        { "label": "Official fire service guidance", "url": "https://wbfes.gov.in/" }
+      ]
+    },
+    {
+      "id": "rera",
+      "name": "WB RERA registration",
+      "sectors": ["real-estate"],
+      "when": "Conditional for covered real-estate projects and agents",
+      "trigger": "Project size, apartments, phases, completion status, and agent activity",
+      "links": [
+        { "label": "WB RERA portal", "url": "https://rera.wb.gov.in/" },
+        { "label": "WB RERA official guidance", "url": "https://rera.wb.gov.in/" }
+      ]
+    },
+    {
+      "id": "iec",
+      "name": "Importer Exporter Code (IEC)",
+      "sectors": ["all"],
+      "when": "Required for most import/export of goods, subject to exemptions",
+      "trigger": "Goods import/export and applicable exemptions",
+      "links": [
+        { "label": "Apply through DGFT", "url": "https://www.dgft.gov.in/" },
+        { "label": "DGFT official guidance", "url": "https://www.dgft.gov.in/" }
+      ]
+    },
+    {
+      "id": "drug-licence",
+      "name": "Drug licence",
+      "sectors": ["healthcare", "trade", "manufacturing"],
+      "when": "Required for regulated drug sale or manufacture",
+      "trigger": "Drug category, premises/storage, qualified person, and activity",
+      "links": [
+        { "label": "West Bengal single-window portal", "url": "https://silpasathi.wb.gov.in/" },
+        {
+          "label": "Sector-specific approvals",
+          "url": "https://silpasathi.wb.gov.in/sector-specific-approvals"
+        }
+      ]
+    },
+    {
+      "id": "psara",
+      "name": "PSARA licence",
+      "sectors": ["administrative"],
+      "when": "Required for private security agency operations",
+      "trigger": "State of operation, agency constitution, verification, training, and infrastructure",
+      "links": [
+        { "label": "West Bengal Police", "url": "https://wbpolice.gov.in/" },
+        { "label": "West Bengal Police official guidance", "url": "https://wbpolice.gov.in/" }
+      ]
+    },
+    {
+      "id": "clinical-establishment",
+      "name": "Clinical establishment registration",
+      "sectors": ["healthcare"],
+      "when": "Conditional for covered clinical establishments",
+      "trigger": "Facility type, services, beds, diagnostic facilities, staffing, and location",
+      "links": [
+        { "label": "West Bengal Health Department", "url": "https://wbhealth.gov.in/" },
+        { "label": "West Bengal Health Department guidance", "url": "https://wbhealth.gov.in/" }
+      ]
+    },
+    {
+      "id": "biomedical-waste",
+      "name": "Biomedical waste authorisation",
+      "sectors": ["healthcare", "waste"],
+      "when": "Required where biomedical-waste rules apply",
+      "trigger": "Waste categories, quantity, and treatment/disposal arrangement",
+      "links": [
+        { "label": "WBPCB online application portal", "url": "https://online.wbpcb.gov.in/" },
+        { "label": "WBPCB official guidance", "url": "https://www.wbpcb.gov.in/" }
+      ]
+    },
+    {
+      "id": "telecom-permissions",
+      "name": "DoT / WPC / SACFA permissions",
+      "sectors": ["telecom"],
+      "when": "Conditional by telecom service and wireless installation",
+      "trigger": "Service type, spectrum, frequency, equipment, tower, and location",
+      "links": [
+        { "label": "Apply through Saral Sanchar", "url": "https://saralsanchar.gov.in/" },
+        { "label": "Department of Telecommunications", "url": "https://dot.gov.in/" }
+      ]
+    },
+    {
+      "id": "financial-regulator",
+      "name": "Financial-sector regulator registration / authorisation",
+      "sectors": ["bfsi"],
+      "when": "Required for regulated financial activity",
+      "trigger": "Exact activity, capital/net-worth criteria, ownership, governance, and customer-fund handling",
+      "links": [
+        { "label": "Reserve Bank of India", "url": "https://www.rbi.org.in/" },
+        { "label": "Securities and Exchange Board of India", "url": "https://www.sebi.gov.in/" },
+        {
+          "label": "Insurance Regulatory and Development Authority of India",
+          "url": "https://irdai.gov.in/"
+        },
+        { "label": "RBI official rules", "url": "https://www.rbi.org.in/" },
+        { "label": "SEBI official rules", "url": "https://www.sebi.gov.in/" },
+        { "label": "IRDAI official rules", "url": "https://irdai.gov.in/" }
+      ]
+    },
+    {
+      "id": "mining-lease",
+      "name": "Mining lease / quarry permit / mineral concession",
+      "sectors": ["mining"],
+      "when": "Required when extracting minerals",
+      "trigger": "Mineral, area, production, lease type, land, and environmental status",
+      "links": [
+        { "label": "West Bengal Mining portal", "url": "https://wbmining.gov.in/" },
+        { "label": "West Bengal Mining official guidance", "url": "https://wbmining.gov.in/" }
+      ]
+    },
+    {
+      "id": "hydrocarbon-license",
+      "name": "Petroleum exploration / production rights",
+      "sectors": ["mining"],
+      "when": "Conditional before exploration or production; rights depend on the block and contract",
+      "trigger": "Hydrocarbon type, block, activity, and applicable contract or licence",
+      "links": [
+        { "label": "Directorate General of Hydrocarbons", "url": "https://dghindia.gov.in/" },
+        { "label": "Ministry of Petroleum and Natural Gas", "url": "https://mopng.gov.in/" }
+      ]
+    },
+    {
+      "id": "groundwater-noc",
+      "name": "Groundwater abstraction NOC",
+      "sectors": ["agriculture", "mining", "manufacturing", "energy"],
+      "when": "Conditional for commercial or industrial groundwater extraction",
+      "trigger": "Extraction quantity, area category, use, and exemptions",
+      "links": [
+        { "label": "Apply through CGWA NOC portal", "url": "https://cgwa-noc.gov.in/" },
+        { "label": "CGWA NOC portal guidance", "url": "https://cgwa-noc.gov.in/" }
+      ]
+    },
+    {
+      "id": "excise",
+      "name": "Excise licence",
+      "sectors": ["manufacturing", "trade", "hospitality", "tourism"],
+      "when": "Required for regulated alcohol manufacture, sale, service, or storage",
+      "trigger": "Activity, premises, capacity, location, and licence category",
+      "links": [
+        { "label": "West Bengal Excise portal", "url": "https://excise.wb.gov.in/" },
+        { "label": "West Bengal Excise official guidance", "url": "https://excise.wb.gov.in/" }
+      ]
+    },
+    {
+      "id": "legal-metrology",
+      "name": "Legal Metrology registration / licence",
+      "sectors": ["agriculture", "manufacturing", "trade"],
+      "when": "Conditional for packaged commodities and weights/measures businesses",
+      "trigger": "Business role, product, packaging, and instrument type",
+      "links": [
+        {
+          "label": "West Bengal Consumer Affairs Department",
+          "url": "https://wbconsumers.gov.in/"
+        },
+        {
+          "label": "West Bengal Consumer Affairs official guidance",
+          "url": "https://wbconsumers.gov.in/"
+        }
+      ]
+    }
+  ]
+}

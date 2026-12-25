@@ -1,15 +1,33 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useId, type ReactNode } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { ChevronDown, FileSpreadsheet, FileText, MessageCircle, Share2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  BadgeCheck,
+  BriefcaseBusiness,
+  Clock3,
+  Factory,
+  FileSpreadsheet,
+  FileText,
+  Landmark,
+  MapPin,
+  MessageCircle,
+  Share2,
+  Sparkles,
+  Store,
+  type LucideIcon,
+} from "lucide-react";
 
 import {
   COMPLIANCE_METADATA,
+  COMPLIANCE_SECTORS,
   DEFAULT_PROFILE,
   getApplicableDocuments,
+  getApplicableSectorApprovals,
   getChecklistItems,
   TRADE_PAPERWORK,
   type BusinessProfile,
   type ChecklistItem,
+  type SectorApproval,
   type TradePaperwork,
 } from "@/lib/compliance-catalog";
 import {
@@ -20,6 +38,18 @@ import {
   type TradeMarketGuide,
 } from "@/lib/trade-market-guides";
 import IntakeForm, { type Profile as IntakeProfile } from "@/components/ui/IntakeForm";
+import IntakeAnswersSummary from "@/components/IntakeAnswersSummary";
+import { getBusinessBenefits } from "@/lib/business-benefits";
+
+const businessBenefitIcons: Record<string, LucideIcon> = {
+  udyam: BadgeCheck,
+  cgtmse: Landmark,
+  gem: Store,
+  samadhaan: Clock3,
+  zed: Factory,
+  "msme-schemes": BriefcaseBusiness,
+  "west-bengal-services": MapPin,
+};
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -71,27 +101,75 @@ const workerCounts: Record<string, number> = {
 const turnoverBands: Record<string, string> = {
   lt20: "under-20l",
   "20-40": "20-40l",
-  "40-150": "40l-1.5cr",
+  "40-100": "40l-1cr",
+  "100-150": "1-1.5cr",
   "150-500": "1.5-5cr",
   gt500: "above-5cr",
 };
 const PAPERWORK_HISTORY_KEY = "__kagjaatView";
+const CHECKLIST_COVERED_DOCUMENTS: Record<string, string[]> = {
+  "gst-review": ["gst", "gst_optional"],
+  "local-permissions": ["trade_licence"],
+  esi: ["esi"],
+  epf: ["epf"],
+  iec: ["iec"],
+  "factory-check": ["factory_licence"],
+};
 type PaperworkHistoryState = {
   __kagjaatView?: { session: string; view: "form" | "documents" };
 };
 
+function getDocumentLinks(
+  document: ReturnType<typeof getApplicableDocuments>[number],
+): { label: string; url: string }[] {
+  return [
+    ...(document.link
+      ? [{ label: document.authority ?? "Official application portal", url: document.link }]
+      : []),
+    ...(document.links ?? []),
+  ];
+}
+
 function buildWhatsAppMessage(
   items: ChecklistItem[],
   documents: ReturnType<typeof getApplicableDocuments>,
+  approvals: SectorApproval[],
   tradeDocuments: TradePaperwork | null,
 ): string {
-  const sections = items.map(
+  const earlyItems = items.filter((item) => item.id !== "factory-check");
+  const delayedItems = items.filter((item) => item.id === "factory-check");
+  const sections = earlyItems.map(
     (item) => `${item.title}\n${item.documents.map((document) => `• ${document}`).join("\n")}`,
   );
   if (documents.length) {
     sections.push(
       `Other documents and checks\n${documents
-        .map((document) => `• ${document.name}: ${document.plain}`)
+        .map((document) => {
+          const links = getDocumentLinks(document)
+            .map((link) => `${link.label}: ${link.url}`)
+            .join("; ");
+          return `• ${document.name}: ${document.plain}${links ? `\n  ${links}` : ""}`;
+        })
+        .join("\n")}`,
+    );
+  }
+  if (delayedItems.length) {
+    sections.push(
+      delayedItems
+        .map(
+          (item) =>
+            `${item.title}\n${item.documents.map((document) => `• ${document}`).join("\n")}`,
+        )
+        .join("\n\n"),
+    );
+  }
+  if (approvals.length) {
+    sections.push(
+      `Sector approvals and official links\n${approvals
+        .map(
+          (approval) =>
+            `• ${approval.name}: ${approval.links.map((link) => `${link.label} ${link.url}`).join("; ")}`,
+        )
         .join("\n")}`,
     );
   }
@@ -106,13 +184,16 @@ function buildWhatsAppMessage(
 function downloadSpreadsheet(
   items: ChecklistItem[],
   documents: ReturnType<typeof getApplicableDocuments>,
+  approvals: SectorApproval[],
   tradeDocuments: TradePaperwork | null,
   tradeFlow: TradeFlow | "",
   sector: string,
 ): void {
+  const earlyItems = items.filter((item) => item.id !== "factory-check");
+  const delayedItems = items.filter((item) => item.id === "factory-check");
   const rows = [
     ["Paperwork", "Documents / checks", "Estimated cost", "Approximate time", "Official websites"],
-    ...items.map((item) => [
+    ...earlyItems.map((item) => [
       item.title,
       item.documents.join("; "),
       "See official portal for current fees",
@@ -124,7 +205,23 @@ function downloadSpreadsheet(
       document.plain,
       document.cost ?? "See official portal for current fees",
       document.days ? `${document.days} days` : "Confirm with authority",
-      [document.authority, document.link].filter(Boolean).join(": ") || "Confirm official source",
+      getDocumentLinks(document)
+        .map((link) => `${link.label}: ${link.url}`)
+        .join("; ") || "Confirm official source",
+    ]),
+    ...delayedItems.map((item) => [
+      item.title,
+      item.documents.join("; "),
+      "See official portal for current fees",
+      item.estimatedDays,
+      item.websites.map((website) => `${website.label}: ${website.url}`).join("; "),
+    ]),
+    ...approvals.map((approval) => [
+      approval.name,
+      `${approval.when}. ${approval.trigger}`,
+      "See official portal for current fees",
+      "Confirm with the relevant authority",
+      approval.links.map((link) => `${link.label}: ${link.url}`).join("; "),
     ]),
     ...(tradeDocuments
       ? [
@@ -194,13 +291,54 @@ function Index() {
   }
 
   const items = useMemo(() => getChecklistItems(profile), [profile]);
-  const documents = useMemo(
+  const essentialDocuments = items.find((item) => item.id === "business-proof");
+  const checklistItems = items.filter((item) => item.id !== "business-proof");
+  const earlyChecklistItems = checklistItems.filter((item) => item.id !== "factory-check");
+  const delayedChecklistItems = checklistItems.filter((item) => item.id === "factory-check");
+  const applicableDocuments = useMemo(
     () => (intakeProfile ? getApplicableDocuments(intakeProfile) : []),
     [intakeProfile],
   );
+  const documents = applicableDocuments.filter(
+    (document) =>
+      !items.some((item) => CHECKLIST_COVERED_DOCUMENTS[item.id]?.includes(document.id)),
+  );
+  const approvals = useMemo(
+    () =>
+      intakeProfile
+        ? getApplicableSectorApprovals(
+            intakeProfile.sectors,
+            intakeProfile.state,
+            {
+              sectorSelections: intakeProfile.sectorSelections,
+              workers: intakeProfile.workers,
+              machines: intakeProfile.machines,
+              sales: intakeProfile.sales,
+              interstate: intakeProfile.interstate,
+              exporting: intakeProfile.export,
+              has: intakeProfile.has,
+            },
+            items,
+            documents,
+          )
+        : [],
+    [intakeProfile, items, documents],
+  );
+  const selectedSectorLabel = intakeProfile
+    ? intakeProfile.sectors
+        .map((sector) => COMPLIANCE_SECTORS.find((item) => item.id === sector)?.label ?? sector)
+        .join(", ")
+    : profile.sector;
   const activeTradeFlow: TradeFlow | null = tradeFlow || null;
   const tradeDocuments = activeTradeFlow ? TRADE_PAPERWORK[activeTradeFlow] : null;
-  const shareMessage = buildWhatsAppMessage(items, documents, tradeDocuments);
+  const catalogListCount =
+    earlyChecklistItems.length +
+    (essentialDocuments ? 1 : 0) +
+    documents.length +
+    delayedChecklistItems.length +
+    approvals.length;
+  const totalListCount = checklistItems.length + catalogListCount + (tradeDocuments ? 1 : 0);
+  const shareMessage = buildWhatsAppMessage(items, documents, approvals, tradeDocuments);
   function finishSetup(intake: IntakeProfile) {
     setIntakeProfile({
       ...intake,
@@ -208,13 +346,26 @@ function Index() {
     });
     setProfile({
       entityType: ownershipLabels[intake.ownership] ?? intake.ownership,
-      sector: sectorLabels[intake.sector] ?? intake.sector,
-      activity: {
-        make: "Manufacture only",
-        trade: "Sell only",
-        both: "Manufacture and sell",
-        services: "Services",
-      }[intake.activity],
+      sector: intake.sectorSelections
+        .map((selection) =>
+          [
+            COMPLIANCE_SECTORS.find((item) => item.id === selection.sector)?.label ??
+              sectorLabels[selection.sector] ??
+              selection.sector,
+            selection.subsector,
+          ]
+            .filter(Boolean)
+            .join(" — "),
+        )
+        .join("; "),
+      activity:
+        {
+          make: "Manufacture",
+          trade: "Sell",
+          both: "Manufacture and sell",
+          services: "Services",
+        }[intake.activity] ?? intake.activity,
+      activityDetail: intake.activityDetail,
       workerCount: workerCounts[intake.workers] ?? 0,
       turnover: turnoverBands[intake.sales] ?? "",
       interstateSales: intake.interstate,
@@ -240,12 +391,14 @@ function Index() {
 
   return (
     <div className="portal-shell">
-      <header className="portal-topbar">
-        <Link className="portal-wordmark" to="/" aria-label="Kagjaat home">
-          <span className="wordmark-text">Kagjaat</span>
-          <span className="brand-tagline">“A clear start for your business.”</span>
-        </Link>
-      </header>
+      {isDashboard && (
+        <header className="portal-topbar">
+          <Link className="portal-wordmark" to="/" aria-label="Kagjaat home">
+            <span className="wordmark-text">Kagjaat</span>
+            <span className="brand-tagline">Sahi कागज़. Sahi Shuruaat.</span>
+          </Link>
+        </header>
+      )}
 
       {!isDashboard ? (
         <IntakeForm key={intakeKey} initialProfile={intakeProfile} onSubmit={finishSetup} />
@@ -254,11 +407,11 @@ function Index() {
           <div className="paperwork-heading">
             <div>
               <span className="eyebrow">YOUR PAPERWORK LIST</span>
-              <h1>Documents to get ready</h1>
+              <h1>Documents to get ready ({totalListCount} checklists)</h1>
               <p>
                 These are the major documents commonly needed for your answers, based on official
                 government sources. This is not official documentation; confirm current requirements
-                with the relevant authority.
+                with the relevant authority. Follow the numbered lists in order.
               </p>
             </div>
             <div className="paperwork-actions">
@@ -285,6 +438,7 @@ function Index() {
                       downloadSpreadsheet(
                         items,
                         documents,
+                        approvals,
                         tradeDocuments,
                         tradeFlow,
                         profile.sector,
@@ -302,83 +456,144 @@ function Index() {
             </div>
           </div>
 
-          <section className="paperwork-list" aria-label="Documents to prepare">
-            {items.length ? (
-              items.map((item) => <RequirementCard key={item.id} item={item} />)
-            ) : (
-              <p className="empty-paperwork">
-                No registration documents match these answers right now.
-              </p>
-            )}
-          </section>
+          {intakeProfile && <IntakeAnswersSummary profile={intakeProfile} />}
 
           <section className="catalog-section" aria-labelledby="catalog-documents-title">
             <div className="catalog-heading">
-              <h2 id="catalog-documents-title">Common and sector-specific documents</h2>
-              <p className="catalog-note">
-                {COMPLIANCE_METADATA.data_status} This catalog is for {COMPLIANCE_METADATA.state}.
-                Confirm applicability and current requirements with the authority before acting.
-                Links may be homepages rather than application pages.
-              </p>
+              <h2 id="catalog-documents-title">Documents and registrations ({catalogListCount})</h2>
             </div>
-            {documents.length ? (
-              <div className="paperwork-list">
-                {documents.map((document) => (
-                  <ComplianceDocumentCard key={document.id} document={document} />
-                ))}
-              </div>
-            ) : (
-              <p className="catalog-note">
-                The uploaded catalog is available for West Bengal businesses only.
-              </p>
+            <div className="paperwork-list">
+              {earlyChecklistItems.map((item, index) => (
+                <RequirementCard key={item.id} item={item} number={index + 1} />
+              ))}
+              {essentialDocuments && (
+                <RequirementCard
+                  item={essentialDocuments}
+                  number={earlyChecklistItems.length + 1}
+                />
+              )}
+              {documents.map((document, index) => (
+                <ComplianceDocumentCard
+                  key={document.id}
+                  document={document}
+                  number={earlyChecklistItems.length + (essentialDocuments ? 1 : 0) + index + 1}
+                />
+              ))}
+              {documents.length === 0 && (
+                <p className="catalog-note">
+                  No sector-specific document checks are listed for this selection yet. The catalog
+                  is currently limited to {COMPLIANCE_METADATA.state}.
+                </p>
+              )}
+            </div>
+            {delayedChecklistItems.map((item, index) => (
+              <RequirementCard
+                key={item.id}
+                item={item}
+                number={
+                  earlyChecklistItems.length +
+                  (essentialDocuments ? 1 : 0) +
+                  documents.length +
+                  index +
+                  1
+                }
+              />
+            ))}
+            {approvals.length > 0 && (
+              <>
+                <h3 className="catalog-subheading">Additional approvals ({approvals.length})</h3>
+                <div className="paperwork-list">
+                  {approvals.map((approval, index) => (
+                    <SectorApprovalCard
+                      key={approval.id}
+                      approval={approval}
+                      number={
+                        earlyChecklistItems.length +
+                        (essentialDocuments ? 1 : 0) +
+                        documents.length +
+                        delayedChecklistItems.length +
+                        index +
+                        1
+                      }
+                    />
+                  ))}
+                </div>
+              </>
             )}
           </section>
 
-          <section
-            className={`trade-paperwork-picker ${tradeDocuments ? "has-trade-docs" : ""}`}
-            aria-labelledby="trade-paperwork-title"
-          >
-            <h2 id="trade-paperwork-title">Export or import paperwork</h2>
-            <label htmlFor="trade-flow">Choose a list</label>
-            <select
-              id="trade-flow"
-              className="text-input"
-              value={tradeFlow}
-              onChange={(event) => {
-                const value = event.currentTarget.value;
-                const nextFlow = value === "export" || value === "import" ? value : "";
-                setTradeFlow(nextFlow);
-                setProfile((current) => ({ ...current, imports: nextFlow === "import" }));
-              }}
+          {intakeProfile?.export && (
+            <section
+              className={`trade-paperwork-picker ${tradeDocuments ? "has-trade-docs" : ""}`}
+              aria-labelledby="trade-paperwork-title"
             >
-              <option value="">Select export or import</option>
-              <option value="export">Export paperwork</option>
-              <option value="import">Import paperwork</option>
-            </select>
-            {activeTradeFlow && tradeDocuments && (
-              <>
-                <TradePaperworkCard paperwork={tradeDocuments} />
-                <section className="trade-markets" aria-labelledby="trade-markets-title">
-                  <div className="trade-markets-heading">
-                    <h3 id="trade-markets-title">Trade agreements and country-specific checks</h3>
-                    <p>
-                      Status checked against official sources on 20 December 2026. Only additional
-                      country-specific documents are listed below.
-                    </p>
-                  </div>
-                  <div className="trade-market-list">
-                    {TRADE_MARKET_GUIDES.map((market) => (
-                      <TradeMarketCard
-                        key={market.id}
-                        market={market}
-                        flow={activeTradeFlow}
-                        sector={profile.sector}
-                      />
-                    ))}
-                  </div>
-                </section>
-              </>
-            )}
+              <h2 id="trade-paperwork-title">Export or import paperwork</h2>
+              <label htmlFor="trade-flow">Choose a list</label>
+              <select
+                id="trade-flow"
+                className="text-input"
+                value={tradeFlow}
+                onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  const nextFlow = value === "export" || value === "import" ? value : "";
+                  setTradeFlow(nextFlow);
+                  setProfile((current) => ({ ...current, imports: nextFlow === "import" }));
+                }}
+              >
+                <option value="">Select export or import</option>
+                <option value="export">Export paperwork</option>
+                <option value="import">Import paperwork</option>
+              </select>
+              {activeTradeFlow && tradeDocuments && (
+                <>
+                  <TradePaperworkCard
+                    paperwork={tradeDocuments}
+                    number={checklistItems.length + catalogListCount + 1}
+                  />
+                  <section className="trade-markets" aria-labelledby="trade-markets-title">
+                    <div className="trade-markets-heading">
+                      <h3 id="trade-markets-title">Trade agreements and country-specific checks</h3>
+                      <p>
+                        Status checked against official sources on 20 December 2026. Only additional
+                        country-specific documents are listed below.
+                      </p>
+                    </div>
+                    <TradeMarketSelector flow={activeTradeFlow} sector={profile.sector} />
+                  </section>
+                </>
+              )}
+            </section>
+          )}
+
+          <section className="benefits-explorer" aria-labelledby="benefits-title">
+            <div className="benefits-explorer-heading">
+              <h2 id="benefits-title">Benefits worth having</h2>
+              <p>
+                Discover official governmental programs and services that may help your business
+                grow.
+              </p>
+            </div>
+            <div className="benefits-grid">
+              {getBusinessBenefits(profile).map((benefit) => {
+                const Icon = businessBenefitIcons[benefit.id] ?? Sparkles;
+                return (
+                  <article className="benefit-card" key={benefit.id}>
+                    <div className="benefit-card-top">
+                      <span className="benefit-icon" aria-hidden="true">
+                        <Icon size={20} strokeWidth={1.8} />
+                      </span>
+                      <span className="benefit-category">Official programme</span>
+                    </div>
+                    <h3>{benefit.title}</h3>
+                    <p>{benefit.description}</p>
+                    <a href={benefit.website} target="_blank" rel="noreferrer">
+                      {benefit.websiteLabel}
+                      <ArrowUpRight size={15} aria-hidden="true" />
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
           </section>
 
           <p className="paperwork-disclaimer">
@@ -387,19 +602,49 @@ function Index() {
           </p>
         </main>
       )}
-      <footer className="portal-footer">
-        <span>Kagjaat</span>
-        <span>A clear start for your business.</span>
-      </footer>
+      {isDashboard && (
+        <footer className="portal-footer">
+          <span>Kagjaat</span>
+          <span>Sahi कागज़. Sahi Shuruaat.</span>
+        </footer>
+      )}
     </div>
+  );
+}
+
+function SectorApprovalCard({ approval, number }: { approval: SectorApproval; number: number }) {
+  return (
+    <PaperworkDialogCard title={approval.name} summary={approval.when} number={number}>
+      <div className="paperwork-card-content">
+        <p className="paperwork-detail">{approval.trigger}</p>
+        <div className="paperwork-meta">
+          <div>
+            <strong>Official application and checklist links</strong>
+            {approval.links.map((link) => (
+              <a
+                key={`${approval.id}-${link.label}`}
+                href={link.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {link.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+    </PaperworkDialogCard>
   );
 }
 
 function ComplianceDocumentCard({
   document,
+  number,
 }: {
   document: ReturnType<typeof getApplicableDocuments>[number];
+  number: number;
 }) {
+  const officialLinks = getDocumentLinks(document);
   const levelLabel =
     document.level === "must"
       ? COMPLIANCE_METADATA.levels.must
@@ -408,17 +653,12 @@ function ComplianceDocumentCard({
         : COMPLIANCE_METADATA.levels.check;
 
   return (
-    <details className="paperwork-card">
-      <summary className="paperwork-card-summary">
-        <div className="paperwork-card-heading">
-          <div>
-            <h3>{document.name}</h3>
-            <p>{document.plain}</p>
-          </div>
-          <span className="catalog-level">{levelLabel}</span>
-        </div>
-        <ChevronDown className="paperwork-chevron" size={20} aria-hidden="true" />
-      </summary>
+    <PaperworkDialogCard
+      title={document.name}
+      summary={document.plain}
+      number={number}
+      level={levelLabel}
+    >
       <div className="paperwork-card-content">
         {document.note && <p className="paperwork-detail">{document.note}</p>}
         <div className="paperwork-meta">
@@ -426,39 +666,32 @@ function ComplianceDocumentCard({
             <strong>Authority</strong>
             <span>{document.authority ?? "Not listed in the draft data"}</span>
           </p>
-          {document.link && (
+          {officialLinks.length > 0 && (
             <div>
-              <strong>Official link</strong>
-              <a href={document.link} target="_blank" rel="noreferrer">
-                {document.authority ?? "Open official site"}
-              </a>
+              <strong>Official application or information</strong>
+              {officialLinks.map((link) => (
+                <a key={link.url} href={link.url} target="_blank" rel="noreferrer">
+                  {link.label}
+                </a>
+              ))}
             </div>
           )}
         </div>
       </div>
-    </details>
+    </PaperworkDialogCard>
   );
 }
 
-function RequirementCard({ item }: { item: ChecklistItem }) {
+function RequirementCard({ item, number }: { item: ChecklistItem; number: number }) {
   return (
-    <details className="paperwork-card">
-      <summary className="paperwork-card-summary">
-        <div className="paperwork-card-heading">
-          <div>
-            <h2>{item.title}</h2>
-            <p>{item.summary}</p>
-          </div>
-        </div>
-        <ChevronDown className="paperwork-chevron" size={20} aria-hidden="true" />
-      </summary>
+    <PaperworkDialogCard title={item.title} summary={item.summary} number={number}>
       <div className="paperwork-card-content">
         <h3 className="paperwork-section-title">Things required</h3>
-        <ul className="paperwork-documents">
+        <ol className="paperwork-documents">
           {item.documents.map((document) => (
             <li key={document}>{document}</li>
           ))}
-        </ul>
+        </ol>
         <p className="paperwork-detail">{item.detail}</p>
         {item.id === "iec" && item.websites[0] && (
           <a
@@ -485,29 +718,20 @@ function RequirementCard({ item }: { item: ChecklistItem }) {
           </div>
         </div>
       </div>
-    </details>
+    </PaperworkDialogCard>
   );
 }
 
-function TradePaperworkCard({ paperwork }: { paperwork: TradePaperwork }) {
+function TradePaperworkCard({ paperwork, number }: { paperwork: TradePaperwork; number: number }) {
   return (
-    <details className="paperwork-card trade-paperwork-card">
-      <summary className="paperwork-card-summary">
-        <div className="paperwork-card-heading">
-          <div>
-            <h3>{paperwork.title}</h3>
-            <p>{paperwork.note}</p>
-          </div>
-        </div>
-        <ChevronDown className="paperwork-chevron" size={20} aria-hidden="true" />
-      </summary>
+    <PaperworkDialogCard title={paperwork.title} summary={paperwork.note} number={number}>
       <div className="paperwork-card-content">
         <h3 className="paperwork-section-title">Things required</h3>
-        <ul className="paperwork-documents">
+        <ol className="paperwork-documents">
           {paperwork.documents.map((document) => (
             <li key={document}>{document}</li>
           ))}
-        </ul>
+        </ol>
         <div className="paperwork-meta">
           <p>
             <strong>Approximate time</strong>
@@ -523,11 +747,184 @@ function TradePaperworkCard({ paperwork }: { paperwork: TradePaperwork }) {
           </div>
         </div>
       </div>
-    </details>
+    </PaperworkDialogCard>
   );
 }
 
-function TradeMarketCard({
+function PaperworkDialogCard({
+  title,
+  summary,
+  number,
+  level,
+  children,
+}: {
+  title: string;
+  summary: string;
+  number: number;
+  level?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+  const closeRef = useRef<HTMLButtonElement | null>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
+
+  const closeDialog = () => {
+    setOpen(false);
+    window.setTimeout(() => openerRef.current?.focus(), 0);
+  };
+
+  return (
+    <>
+      <article className="paperwork-card">
+        <button
+          ref={openerRef}
+          type="button"
+          className="paperwork-card-summary"
+          onClick={() => setOpen(true)}
+          aria-haspopup="dialog"
+        >
+          <span className="paperwork-number" aria-hidden="true">
+            {number}
+          </span>
+          <span className="paperwork-card-heading">
+            <span>
+              <span className="paperwork-card-title">{title}</span>
+              <span className="paperwork-card-summary-text">{summary}</span>
+            </span>
+            {level && <span className="catalog-level">{level}</span>}
+          </span>
+        </button>
+      </article>
+      {open && (
+        <div
+          className="paperwork-dialog-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeDialog();
+          }}
+        >
+          <section
+            className="paperwork-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={titleId}
+          >
+            <div className="paperwork-dialog-header">
+              <h2 id={titleId}>{title}</h2>
+              <button
+                ref={closeRef}
+                type="button"
+                className="paperwork-dialog-close"
+                onClick={closeDialog}
+              >
+                Back
+              </button>
+            </div>
+            {children}
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
+
+function TradeMarketSelector({ flow, sector }: { flow: TradeFlow; sector: string }) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedMarket = TRADE_MARKET_GUIDES.find((market) => market.id === selectedId);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const openerRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!selectedMarket) return;
+    closeButtonRef.current?.focus();
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSelectedId(null);
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [selectedMarket]);
+
+  const closeDialog = () => {
+    setSelectedId(null);
+    window.setTimeout(() => openerRef.current?.focus(), 0);
+  };
+
+  return (
+    <div className="trade-market-selector">
+      <div className="trade-market-country-list" aria-label="Choose a country">
+        {TRADE_MARKET_GUIDES.map((market) => (
+          <button
+            type="button"
+            key={market.id}
+            className={`trade-market-country ${selectedId === market.id ? "is-selected" : ""}`}
+            aria-pressed={selectedId === market.id}
+            onClick={(event) => {
+              openerRef.current = event.currentTarget;
+              setSelectedId(market.id);
+            }}
+          >
+            <span className="trade-market-flag" aria-hidden="true">
+              {market.flag}
+            </span>
+            <span className="trade-market-name">{market.name}</span>
+          </button>
+        ))}
+      </div>
+      {selectedMarket && (
+        <div
+          className="trade-market-dialog-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeDialog();
+          }}
+        >
+          <section
+            className="trade-market-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="trade-market-dialog-title"
+          >
+            <div className="trade-market-dialog-header">
+              <div>
+                <span className="trade-market-dialog-flag" aria-hidden="true">
+                  {selectedMarket.flag}
+                </span>
+                <h4 id="trade-market-dialog-title">{selectedMarket.name}</h4>
+              </div>
+              <button
+                ref={closeButtonRef}
+                type="button"
+                className="trade-market-dialog-close"
+                onClick={closeDialog}
+              >
+                Back
+              </button>
+            </div>
+            <TradeMarketDetails market={selectedMarket} flow={flow} sector={sector} />
+          </section>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TradeMarketDetails({
   market,
   flow,
   sector,
@@ -539,46 +936,36 @@ function TradeMarketCard({
   const action = flow === "export" ? "Selling to" : "Buying from";
   const documents = getMarketDocuments(market, flow, sector);
   return (
-    <details className="trade-market-card">
-      <summary className="trade-market-summary">
-        <span className="trade-market-flag" aria-hidden="true">
-          {market.flag}
-        </span>
-        <span className="trade-market-name">{market.name}</span>
-        <span className={`trade-status trade-status-${market.status}`}>{market.statusLabel}</span>
-        <ChevronDown className="paperwork-chevron" size={18} aria-hidden="true" />
-      </summary>
-      <div className="trade-market-content">
-        <p className="trade-market-status-note">{market.statusNote}</p>
-        <p className="trade-market-benefit">{getMarketSummary(market, sector)}</p>
-        <h4>
-          {action} {market.name}
-        </h4>
-        {documents.length > 0 && (
-          <>
-            <h5>Additional documents</h5>
-            <ul className="trade-market-documents">
-              {documents.map((document) => (
-                <li className="trade-market-document" key={document.id}>
-                  <span>{document.name}</span>
-                  <span className="trade-market-document-cost">{document.cost}</span>
-                  <a href={document.linkUrl} target="_blank" rel="noreferrer">
-                    {document.linkLabel}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        <div className="trade-market-sources">
-          <strong>Agreement status sources</strong>
-          {market.websites.map((website) => (
-            <a key={website.url} href={website.url} target="_blank" rel="noreferrer">
-              {website.label}
-            </a>
-          ))}
-        </div>
+    <div className="trade-market-content">
+      <p className="trade-market-status-note">{market.statusNote}</p>
+      <p className="trade-market-benefit">{getMarketSummary(market, sector)}</p>
+      <h4>
+        {action} {market.name}
+      </h4>
+      {documents.length > 0 && (
+        <>
+          <h5>Additional documents</h5>
+          <ol className="trade-market-documents">
+            {documents.map((document) => (
+              <li className="trade-market-document" key={document.id}>
+                <span>{document.name}</span>
+                <span className="trade-market-document-cost">{document.cost}</span>
+                <a href={document.linkUrl} target="_blank" rel="noreferrer">
+                  {document.linkLabel}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+      <div className="trade-market-sources">
+        <strong>Agreement status sources</strong>
+        {market.websites.map((website) => (
+          <a key={website.url} href={website.url} target="_blank" rel="noreferrer">
+            {website.label}
+          </a>
+        ))}
       </div>
-    </details>
+    </div>
   );
 }

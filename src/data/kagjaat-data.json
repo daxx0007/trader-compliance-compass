@@ -18,7 +18,7 @@
     "disclaimer": "Guide only. Confirm on the official site before paying anyone.",
     "privacy": "We never ask for Aadhaar, PAN or business name.",
     "levels": {
-      "must": "Needed",
+      "must": "Action to check",
       "optional": "Optional",
       "check": "Main paper, confirm on official site"
     }
@@ -44,50 +44,293 @@
     ],
     "sector": [
       {
+        "id": "agriculture",
+        "label": "Agriculture, Forestry and Fishing"
+      },
+      {
+        "id": "mining",
+        "label": "Mining and Quarrying"
+      },
+      {
         "id": "manufacturing",
         "label": "Manufacturing"
       },
       {
-        "id": "food",
-        "label": "Food and beverages"
-      },
-      {
-        "id": "retail",
-        "label": "Retail and wholesale"
-      },
-      {
-        "id": "agri",
-        "label": "Agriculture"
-      },
-      {
-        "id": "apparel",
-        "label": "Textiles and apparel"
+        "id": "trade",
+        "label": "Wholesale and Retail Trade"
       },
       {
         "id": "construction",
-        "label": "Construction"
+        "label": "Construction and Infrastructure"
+      },
+      {
+        "id": "real-estate",
+        "label": "Real Estate"
       },
       {
         "id": "transport",
-        "label": "Transport and logistics"
+        "label": "Transportation and Logistics"
       },
       {
-        "id": "it",
-        "label": "IT and software"
+        "id": "hospitality",
+        "label": "Food Services and Hospitality"
       },
       {
         "id": "healthcare",
-        "label": "Healthcare"
+        "label": "Healthcare and Social Care"
+      },
+      {
+        "id": "it",
+        "label": "IT, Software and Digital Services"
+      },
+      {
+        "id": "telecom",
+        "label": "Telecommunications"
+      },
+      {
+        "id": "bfsi",
+        "label": "Banking, Financial Services and Insurance (BFSI)"
+      },
+      {
+        "id": "education",
+        "label": "Education and Training"
       },
       {
         "id": "professional",
-        "label": "Professional services"
+        "label": "Professional and Consultancy Services"
+      },
+      {
+        "id": "media",
+        "label": "Media, Entertainment and Creative Industries"
+      },
+      {
+        "id": "energy",
+        "label": "Energy and Utilities"
+      },
+      {
+        "id": "waste",
+        "label": "Waste Management and Environmental Services"
+      },
+      {
+        "id": "tourism",
+        "label": "Tourism, Travel and Events"
+      },
+      {
+        "id": "administrative",
+        "label": "Administrative and Support Services"
+      },
+      {
+        "id": "personal",
+        "label": "Personal, Repair and Other Services"
       },
       {
         "id": "other",
-        "label": "Other or not listed"
+        "label": "Other or unlisted"
       }
     ],
+    "subsector": {
+      "agriculture": [
+        "Crop farming and horticulture",
+        "Animal husbandry and dairy farming",
+        "Poultry and livestock",
+        "Fisheries and aquaculture",
+        "Forestry and plantations",
+        "Agricultural support services",
+        "Seeds, fertilisers and agricultural inputs"
+      ],
+      "mining": [
+        "Coal and mineral mining",
+        "Metal ore mining",
+        "Stone, sand and aggregates",
+        "Petroleum and natural gas extraction",
+        "Mining support services"
+      ],
+      "manufacturing": [
+        "Food processing and beverages",
+        "Textiles, apparel and garments",
+        "Leather and footwear",
+        "Chemicals, pharmaceuticals and fertilisers",
+        "Plastic and rubber products",
+        "Metals and metal fabrication",
+        "Machinery and industrial equipment",
+        "Automobiles and auto components",
+        "Electronics and electrical equipment",
+        "Cement, glass and ceramics",
+        "Wood, furniture and paper products",
+        "Printing and packaging",
+        "Gems, jewellery, toys and sports goods",
+        "Medical devices and equipment"
+      ],
+      "trade": [
+        "Grocery, FMCG and supermarkets",
+        "Clothing and footwear",
+        "Jewellery and accessories",
+        "Electronics and appliances",
+        "Pharmaceutical and medical retail",
+        "Hardware and construction materials",
+        "Automotive sales and spare parts",
+        "Agricultural commodities",
+        "Furniture and stationery",
+        "General merchandise",
+        "Wholesale distributors and dealers"
+      ],
+      "construction": [
+        "Residential construction",
+        "Commercial and industrial construction",
+        "Roads, bridges and highways",
+        "Railways and infrastructure projects",
+        "Electrical and plumbing contractors",
+        "Painting and interior finishing",
+        "Civil engineering and specialised contractors",
+        "Demolition and site preparation"
+      ],
+      "real-estate": [
+        "Property development",
+        "Residential property",
+        "Commercial property",
+        "Industrial property",
+        "Property brokerage and consultancy",
+        "Property management and leasing"
+      ],
+      "transport": [
+        "Road freight and passenger transport",
+        "Rail transportation",
+        "Air transportation",
+        "Shipping and inland waterways",
+        "Courier and parcel delivery",
+        "Warehousing and cold storage",
+        "Freight forwarding and customs services",
+        "Packers and movers",
+        "Logistics intermediaries"
+      ],
+      "hospitality": [
+        "Restaurants and cafes",
+        "Hotels and accommodation",
+        "Cloud kitchens and takeaway",
+        "Catering and food services",
+        "Bakeries and sweet shops",
+        "Bars and beverage services",
+        "Guest houses and homestays"
+      ],
+      "healthcare": [
+        "Hospitals and nursing homes",
+        "Clinics and medical practitioners",
+        "Diagnostic laboratories",
+        "Dental and eye care",
+        "AYUSH healthcare",
+        "Physiotherapy and rehabilitation",
+        "Home healthcare and ambulance services",
+        "Elderly and social care services"
+      ],
+      "it": [
+        "Software development",
+        "SaaS and software publishing",
+        "Web and app development",
+        "IT consulting and support",
+        "Cloud computing and data hosting",
+        "AI and data analytics",
+        "Cybersecurity",
+        "BPO and KPO",
+        "Digital platforms and technology services"
+      ],
+      "telecom": [
+        "Telecom operators",
+        "Internet service providers",
+        "Broadband and network services",
+        "Telecom infrastructure",
+        "Telecom equipment services",
+        "Telecom resellers and intermediaries"
+      ],
+      "bfsi": [
+        "Banks and financial institutions",
+        "NBFCs and lending",
+        "Insurance and reinsurance",
+        "Stockbroking and investment services",
+        "Asset and fund management",
+        "Payment and financial technology services",
+        "Financial advisory and support services"
+      ],
+      "education": [
+        "Schools and colleges",
+        "Universities and higher education",
+        "Coaching and tuition centres",
+        "Vocational and skill training",
+        "Professional training institutes",
+        "Online education and edtech"
+      ],
+      "professional": [
+        "Chartered accountants and accounting",
+        "Company secretaries and compliance",
+        "Legal services",
+        "Tax consultancy",
+        "Architecture and engineering consultancy",
+        "Management consultancy",
+        "HR and recruitment consultancy",
+        "Advertising and marketing agencies",
+        "Design and creative consultancy",
+        "Scientific research and testing"
+      ],
+      "media": [
+        "Film and television production",
+        "Music and audio production",
+        "Publishing and printing services",
+        "Digital content and OTT",
+        "Gaming and animation",
+        "Photography and videography",
+        "News and media agencies",
+        "Performing arts and entertainment"
+      ],
+      "energy": [
+        "Electricity generation and distribution",
+        "Solar and renewable energy",
+        "Wind and other clean energy",
+        "Oil and gas distribution",
+        "Petroleum and fuel distribution",
+        "Gas supply",
+        "Water supply and treatment",
+        "Sewerage and wastewater management"
+      ],
+      "waste": [
+        "Waste collection and disposal",
+        "Recycling and material recovery",
+        "E-waste management",
+        "Hazardous waste management",
+        "Environmental remediation",
+        "Pollution control services",
+        "Environmental consultancy"
+      ],
+      "tourism": [
+        "Travel agencies",
+        "Tour operators",
+        "Tourism services",
+        "Event management",
+        "Exhibition and trade-show organisers",
+        "Travel support services"
+      ],
+      "administrative": [
+        "Security agencies",
+        "Housekeeping and cleaning",
+        "Facility management",
+        "Manpower supply",
+        "Recruitment agencies",
+        "Equipment rental and leasing",
+        "Office administration services",
+        "Business process support services"
+      ],
+      "personal": [
+        "Salons and beauty services",
+        "Gyms and fitness centres",
+        "Laundry and dry cleaning",
+        "Vehicle repair and servicing",
+        "Electronics and appliance repair",
+        "Personal care services",
+        "Domestic services",
+        "Other specialised repair services"
+      ],
+      "other": [
+        "Other or unlisted"
+      ]
+    },
     "activity": [
       {
         "id": "make",
@@ -134,8 +377,12 @@
         "label": "20 to 40 lakh"
       },
       {
-        "id": "40-150",
-        "label": "40 lakh to 1.5 crore"
+        "id": "40-100",
+        "label": "40 lakh to 1 crore"
+      },
+      {
+        "id": "100-150",
+        "label": "1 crore to 1.5 crore"
       },
       {
         "id": "150-500",
@@ -232,7 +479,8 @@
       "when": [
         {
           "sales": [
-            "40-150",
+            "40-100",
+            "100-150",
             "150-500",
             "gt500"
           ]
@@ -240,6 +488,11 @@
         {
           "interstate": [
             true
+          ],
+          "activity": [
+            "make",
+            "trade",
+            "both"
           ]
         },
         {
@@ -311,7 +564,8 @@
       "when": [
         {
           "sales": [
-            "40-150"
+            "40-100",
+            "100-150"
           ],
           "activity": [
             "make",
@@ -327,7 +581,7 @@
       "authority": "GST Portal",
       "cost": null,
       "days": null,
-      "note": "Not for sellers to other states. Verify limit about 1.5 crore.",
+      "note": "Eligibility excludes sellers making inter-state supplies. Verify the current limit of about 1.5 crore.",
       "verified": false,
       "last_checked": null
     },
@@ -505,11 +759,21 @@
       "name": "Factory licence",
       "plain": "Permission to run a factory with workers.",
       "group": "activity",
-      "level": "must",
+      "level": "check",
       "sectors": [
-        "all"
+        "manufacturing"
       ],
       "when": [
+        {
+          "activity": [
+            "make",
+            "both"
+          ],
+          "workers": [
+            "20-49",
+            "50+"
+          ]
+        },
         {
           "activity": [
             "make",
@@ -521,23 +785,13 @@
           "machines": [
             true
           ]
-        },
-        {
-          "activity": [
-            "make",
-            "both"
-          ],
-          "workers": [
-            "20-49",
-            "50+"
-          ]
         }
       ],
       "link": null,
       "authority": "West Bengal Labour Department",
       "cost": null,
       "days": null,
-      "note": "About 10+ workers with power, or 20+ without. Verify.",
+      "note": "Threshold depends on power use and current law; the selected employee band cannot establish the exact count. Confirm with the West Bengal Factories Directorate.",
       "verified": false,
       "last_checked": null
     },
@@ -552,6 +806,7 @@
         "apparel",
         "food",
         "agri",
+        "mining",
         "construction"
       ],
       "when": [
@@ -566,7 +821,7 @@
       "authority": "West Bengal Pollution Control Board",
       "cost": null,
       "days": null,
-      "note": "Only if your process pollutes, such as dyeing, washing, printing.",
+      "note": "Depends on pollution category and process. White-category units may be exempt; confirm with WBPCB.",
       "verified": false,
       "last_checked": null
     },
@@ -596,7 +851,7 @@
     {
       "id": "lm_packer",
       "name": "Legal Metrology packer registration",
-      "plain": "Needed if you sell packed goods with weight or size marked.",
+      "plain": "May apply when you sell packed goods with a marked weight or size.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -654,26 +909,12 @@
       "name": "E-way bill",
       "plain": "Paper to move goods worth over 50,000 between places.",
       "group": "interstate",
-      "level": "must",
+      "level": "check",
       "sectors": [
         "all"
       ],
       "when": [
         {
-          "interstate": [
-            true
-          ],
-          "activity": [
-            "make",
-            "trade",
-            "both"
-          ]
-        },
-        {
-          "sales": [
-            "150-500",
-            "gt500"
-          ],
           "activity": [
             "make",
             "trade",
@@ -685,14 +926,14 @@
       "authority": "GST Portal",
       "cost": null,
       "days": null,
-      "note": "Verify value limit.",
+      "note": "Depends on each consignment, generally above Rs 50,000. Confirm current rules and exceptions.",
       "verified": false,
       "last_checked": null
     },
     {
       "id": "marketplace",
       "name": "Seller registration on Amazon or Flipkart",
-      "plain": "Needed if you sell online through a marketplace.",
+      "plain": "Marketplace registration may apply when you sell online.",
       "group": "interstate",
       "level": "check",
       "sectors": [
@@ -740,7 +981,7 @@
     {
       "id": "tax_audit",
       "name": "Tax audit check",
-      "plain": "Above a limit your accounts must be audited.",
+      "plain": "Check tax-audit applicability when annual sales exceed ₹1 crore.",
       "group": "sales",
       "level": "check",
       "sectors": [
@@ -749,6 +990,8 @@
       "when": [
         {
           "sales": [
+            "100-150",
+            "150-500",
             "gt500"
           ]
         }
@@ -757,7 +1000,7 @@
       "authority": "Income Tax Dept",
       "cost": null,
       "days": null,
-      "note": "Verify limit.",
+      "note": "The turnover threshold can be higher when cash receipts and cash payments stay within the prescribed limit. Other statutory conditions also apply; confirm with the Income Tax Department.",
       "verified": false,
       "last_checked": null
     },
@@ -899,7 +1142,7 @@
     {
       "id": "coo",
       "name": "Certificate of origin",
-      "plain": "Proof your goods are made in India. Needed to claim trade deal duty cut.",
+      "plain": "Proof that goods originate in India can support a trade-deal tariff claim.",
       "group": "export",
       "level": "must",
       "sectors": [
@@ -921,7 +1164,7 @@
       "authority": null,
       "cost": null,
       "days": null,
-      "note": "Without it, your buyer may not get the lower tax.",
+      "note": "Your buyer may need this proof to qualify for a lower tariff.",
       "verified": false,
       "last_checked": null
     },
@@ -1074,7 +1317,7 @@
     {
       "id": "boiler",
       "name": "Boiler registration",
-      "plain": "Needed if you run a boiler.",
+      "plain": "Boiler registration may apply when you operate a boiler.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1130,7 +1373,7 @@
     {
       "id": "contract_lab",
       "name": "Contract labour licence",
-      "plain": "Needed if you use contractors for workers.",
+      "plain": "A licence may apply when you engage contract labour.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1140,7 +1383,6 @@
       "when": [
         {
           "workers": [
-            "20-49",
             "50+"
           ]
         }
@@ -1149,7 +1391,7 @@
       "authority": "West Bengal Labour Department",
       "cost": null,
       "days": null,
-      "note": null,
+      "note": "Generally relevant from 50 contract workers. The form records total employees, not contract-worker count; confirm applicability with the Labour Department.",
       "verified": false,
       "last_checked": null
     },
@@ -1204,7 +1446,7 @@
       "name": "Health trade licence",
       "plain": "Municipal health licence for food and similar trades.",
       "group": "sector",
-      "level": "must",
+      "level": "check",
       "sectors": [
         "food"
       ],
@@ -1213,14 +1455,14 @@
       "authority": "Municipality or Kolkata Municipal Corporation",
       "cost": null,
       "days": null,
-      "note": null,
+      "note": "Confirm with your municipality or Kolkata Municipal Corporation.",
       "verified": false,
       "last_checked": null
     },
     {
       "id": "excise",
       "name": "Excise licence (liquor)",
-      "plain": "Needed only if you sell alcohol.",
+      "plain": "An excise licence may apply when you make or sell alcohol.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1232,14 +1474,14 @@
       "authority": "West Bengal Excise Dept",
       "cost": null,
       "days": null,
-      "note": null,
+      "note": "Only if you make or sell alcohol.",
       "verified": false,
       "last_checked": null
     },
     {
       "id": "bis_water",
       "name": "BIS for packaged drinking water",
-      "plain": "Needed if you make packaged water.",
+      "plain": "BIS certification may apply when you make packaged drinking water.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1372,7 +1614,7 @@
     {
       "id": "customs_broker",
       "name": "Customs broker licence",
-      "plain": "Needed if you clear goods for others.",
+      "plain": "Customs broker authorisation may apply when you clear goods for others.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1444,7 +1686,7 @@
     {
       "id": "drug_lic",
       "name": "Drug licence",
-      "plain": "Needed to sell or store medicines.",
+      "plain": "A drug licence may apply when you sell or store medicines.",
       "group": "sector",
       "level": "must",
       "sectors": [
@@ -1463,7 +1705,7 @@
     {
       "id": "aerb",
       "name": "X-ray (AERB) licence",
-      "plain": "Needed for X-ray and radiology machines.",
+      "plain": "AERB approval may apply for X-ray and radiology equipment.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1481,7 +1723,7 @@
     {
       "id": "pcpndt",
       "name": "Ultrasound (PCPNDT) registration",
-      "plain": "Needed for ultrasound centres.",
+      "plain": "Registration may apply for ultrasound centres.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1499,7 +1741,7 @@
     {
       "id": "tobacco",
       "name": "Tobacco licence",
-      "plain": "Needed only if you sell tobacco.",
+      "plain": "A tobacco licence may apply when you sell tobacco.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1535,7 +1777,7 @@
     {
       "id": "seed_fert",
       "name": "Seed, fertiliser or pesticide dealer licence",
-      "plain": "Needed if you sell these inputs.",
+      "plain": "A dealer licence may apply when you sell these inputs.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1553,7 +1795,7 @@
     {
       "id": "cold_storage",
       "name": "Cold storage licence",
-      "plain": "Needed if you run a cold store.",
+      "plain": "A cold-storage licence may apply when you operate a cold store.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1613,7 +1855,7 @@
     {
       "id": "contractor_reg",
       "name": "Contractor registration",
-      "plain": "Needed to take government works.",
+      "plain": "Contractor registration may apply when you bid for government works.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1649,13 +1891,32 @@
     {
       "id": "rera",
       "name": "RERA registration",
-      "plain": "Needed if you build and sell flats or plots.",
+      "plain": "RERA registration may apply when you develop and sell flats or plots.",
       "group": "sector",
       "level": "check",
       "sectors": [
-        "construction"
+        "construction",
+        "real-estate"
       ],
-      "when": [],
+      "when": [
+        {
+          "sector": [
+            "construction"
+          ]
+        },
+        {
+          "activityDetail": [
+            "Developing residential, commercial or industrial property",
+            "Developing residential property",
+            "Developing commercial property",
+            "Developing industrial property",
+            "Brokerage for property transactions",
+            "Brokerage for residential property",
+            "Brokerage for commercial property",
+            "Brokerage for industrial property"
+          ]
+        }
+      ],
       "link": null,
       "authority": "West Bengal RERA",
       "cost": null,
@@ -1685,7 +1946,7 @@
     {
       "id": "migrant",
       "name": "Inter-state migrant worker licence",
-      "plain": "Needed if you bring workers from other states.",
+      "plain": "A migrant-worker licence may apply when you engage workers from other states.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1740,7 +2001,7 @@
     {
       "id": "rbi",
       "name": "RBI approval",
-      "plain": "Needed for payments or lending businesses.",
+      "plain": "RBI approval may apply to payment or lending businesses.",
       "group": "sector",
       "level": "check",
       "sectors": [
@@ -1886,6 +2147,139 @@
       "note": null,
       "verified": false,
       "last_checked": null
+    },
+    {
+      "id": "fert_mfg",
+      "name": "Fertiliser manufacturing authorisation",
+      "plain": "Authorisation may apply when you make or mix fertiliser.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "manufacturing",
+        "agri"
+      ],
+      "when": [
+        {
+          "activity": ["make", "both"]
+        }
+      ],
+      "link": null,
+      "authority": "West Bengal Agriculture Department",
+      "cost": null,
+      "days": null,
+      "note": "Confirm whether this applies to your product.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "hallmark",
+      "name": "BIS hallmarking registration",
+      "plain": "BIS registration may apply when you manufacture or sell gold or silver items subject to hallmarking.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "retail",
+        "manufacturing"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Bureau of Indian Standards",
+      "cost": null,
+      "days": null,
+      "note": "Confirm whether this applies to your product.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "md_licence",
+      "name": "Medical device manufacturing licence",
+      "plain": "A manufacturing licence may apply when you make or assemble medical devices.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "manufacturing"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "CDSCO / State Drugs Control",
+      "cost": null,
+      "days": null,
+      "note": "Confirm whether this applies to your product.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "md_sale",
+      "name": "Medical device sales registration",
+      "plain": "Sales registration may apply when you sell medical devices.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "retail"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "State Drugs Control",
+      "cost": null,
+      "days": null,
+      "note": "Confirm whether this applies to your product.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "mine_ec",
+      "name": "Environmental clearance and mining plan",
+      "plain": "Check approvals before extracting minerals.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "mining"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Environment and Mines authorities",
+      "cost": null,
+      "days": null,
+      "note": "Confirm whether this applies to your operation.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "mine_safety",
+      "name": "Mine safety notice (DGMS)",
+      "plain": "Safety notice and rules for mines and quarries.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "mining"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "Directorate General of Mines Safety",
+      "cost": null,
+      "days": null,
+      "note": "Confirm whether this applies to your operation.",
+      "verified": false,
+      "last_checked": null
+    },
+    {
+      "id": "pharmacist",
+      "name": "Registered pharmacist",
+      "plain": "A registered pharmacist may be required for medicine sales.",
+      "group": "sector",
+      "level": "check",
+      "sectors": [
+        "healthcare",
+        "retail"
+      ],
+      "when": [],
+      "link": null,
+      "authority": "West Bengal Pharmacy Council",
+      "cost": null,
+      "days": null,
+      "note": "Confirm whether a pharmacist must be present for your sales activity.",
+      "verified": false,
+      "last_checked": null
     }
   ],
   "trade_deals": [
@@ -1913,7 +2307,7 @@
       "status": "in_force",
       "start": "2025-10-01",
       "gain": "Lower or no import tax on many goods.",
-      "catch": "Origin proof needed. Check the product code.",
+      "catch": "Check the origin proof and product code.",
       "extra_docs": [
         "coo"
       ],
@@ -1928,7 +2322,7 @@
       "status": "in_force",
       "start": "2022-05-01",
       "gain": "Lower or no import tax on most goods.",
-      "catch": "Origin proof needed.",
+      "catch": "Check origin-proof requirements.",
       "extra_docs": [
         "coo"
       ],
@@ -1943,7 +2337,7 @@
       "status": "in_force",
       "start": "2026-10-20",
       "gain": "Zero import tax on Indian exports, as reported.",
-      "catch": "Origin proof needed. Verify product coverage.",
+      "catch": "Verify origin-proof requirements and product coverage.",
       "extra_docs": [
         "coo"
       ],
@@ -1991,7 +2385,7 @@
       "flag": "US",
       "status": "not_verified",
       "hide_in_v1": true,
-      "note": "Status not checked. Do not show green."
+      "note": "Status awaits verification; keep neutral until confirmed."
     },
     {
       "id": "canada",
@@ -1999,7 +2393,7 @@
       "flag": "CA",
       "status": "not_verified",
       "hide_in_v1": true,
-      "note": "Status not checked. Do not show green."
+      "note": "Status awaits verification; keep neutral until confirmed."
     }
   ]
 }

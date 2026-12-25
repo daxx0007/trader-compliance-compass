@@ -10,7 +10,8 @@ export interface BusinessBenefit {
 
 export function getBusinessBenefits(profile: BusinessProfile): BusinessBenefit[] {
   const activity = profile.activity.toLocaleLowerCase();
-  const sellerType = /manufactur/.test(activity)
+  const isManufacturer = /manufactur|\bmake\b/.test(activity);
+  const sellerType = isManufacturer
     ? "manufacturer"
     : /service/.test(activity)
       ? "service provider"
@@ -52,7 +53,7 @@ export function getBusinessBenefits(profile: BusinessProfile): BusinessBenefit[]
     },
   ];
 
-  if (/manufactur/i.test(profile.activity)) {
+  if (isManufacturer) {
     benefits.push({
       id: "zed",
       title: "Zero Defect Zero Effect (ZED) Certification",

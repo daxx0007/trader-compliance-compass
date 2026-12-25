@@ -67,45 +67,6 @@ const EMPTY_PROFILE: Omit<Profile, "activity"> & { activity: FormActivity } = {
 };
 
 // ---------- Options ----------
-const STATES = [
-  "Andhra Pradesh",
-  "Arunachal Pradesh",
-  "Assam",
-  "Bihar",
-  "Chhattisgarh",
-  "Goa",
-  "Gujarat",
-  "Haryana",
-  "Himachal Pradesh",
-  "Jharkhand",
-  "Karnataka",
-  "Kerala",
-  "Madhya Pradesh",
-  "Maharashtra",
-  "Manipur",
-  "Meghalaya",
-  "Mizoram",
-  "Nagaland",
-  "Odisha",
-  "Punjab",
-  "Rajasthan",
-  "Sikkim",
-  "Tamil Nadu",
-  "Telangana",
-  "Tripura",
-  "Uttar Pradesh",
-  "Uttarakhand",
-  "West Bengal",
-  "Andaman and Nicobar Islands",
-  "Chandigarh",
-  "Dadra and Nagar Haveli and Daman and Diu",
-  "Delhi",
-  "Jammu and Kashmir",
-  "Ladakh",
-  "Lakshadweep",
-  "Puducherry",
-];
-
 const OWNERSHIP: Opt[] = [
   { id: "prop", label: "Sole proprietor", hint: "Owned & run by one person" },
   { id: "partner", label: "Partnership", hint: "Two or more partners" },
@@ -309,7 +270,7 @@ export default function IntakeForm({
   initialProfile?: Profile | null;
 }) {
   const [district, setDistrict] = useState(initialProfile?.district ?? EMPTY_PROFILE.district);
-  const [state, setState] = useState(initialProfile?.state ?? EMPTY_PROFILE.state);
+  const state = "West Bengal";
   const [ownership, setOwnership] = useState(initialProfile?.ownership ?? EMPTY_PROFILE.ownership);
   const [sectors, setSectors] = useState(
     (
@@ -567,41 +528,21 @@ export default function IntakeForm({
                   title="Where is your business located?"
                   subtitle="Local shop licences and municipal permissions depend on your state and district."
                 >
-                  <label className="kj-label" htmlFor="business-state">
-                    State or union territory
-                  </label>
-                  <Dropdown
-                    id="business-state"
-                    label="State or union territory"
-                    value={state}
-                    placeholder="Choose your state or UT"
-                    options={STATES}
-                    onChange={(value) => {
-                      setState(value);
-                      setDistrict("");
-                    }}
-                  />
+                  <div className="kj-fixed-state">
+                    <span>State or union territory</span>
+                    <strong>West Bengal</strong>
+                  </div>
                   <label className="kj-label kj-label-spaced" htmlFor="business-district">
                     District or city (optional)
                   </label>
-                  {state === "West Bengal" ? (
-                    <Dropdown
-                      id="business-district"
-                      label="District or city (optional)"
-                      value={district}
-                      placeholder="Choose a West Bengal district"
-                      options={WEST_BENGAL_DISTRICTS.map((item) => item.name)}
-                      onChange={setDistrict}
-                    />
-                  ) : (
-                    <input
-                      id="business-district"
-                      value={district}
-                      onChange={(e) => setDistrict(e.target.value)}
-                      placeholder="e.g. Pune"
-                      className="kj-control"
-                    />
-                  )}
+                  <Dropdown
+                    id="business-district"
+                    label="District or city (optional)"
+                    value={district}
+                    placeholder="Choose a West Bengal district"
+                    options={WEST_BENGAL_DISTRICTS.map((item) => item.name)}
+                    onChange={setDistrict}
+                  />
                   <p className="kj-help">
                     Local shop or trade licence rules depend on the town and local authority.
                   </p>
